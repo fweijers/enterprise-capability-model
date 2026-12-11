@@ -573,6 +573,7 @@ let ui = {
 };
 let excel = { headers: [], rows: [], map: {} };
 let statusTimer = 0;
+let defaultModelSource = "sample";
 
 function uid(prefix) {
   return prefix + "-" + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
@@ -727,7 +728,9 @@ function persist() {
   if (status && !statusTimer) status.textContent = statusText();
 }
 function statusText() {
-  if (!localStorage.getItem(STORAGE_KEY)) return "Voorbeelddata, nog niet opgeslagen in deze browser";
+  if (!localStorage.getItem(STORAGE_KEY)) {
+    return defaultModelSource === "json" ? "Standaardmodel geladen" : "Voorbeelddata, nog niet opgeslagen in deze browser";
+  }
   const when = model.meta.updatedAt ? new Date(model.meta.updatedAt).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" }) : "";
   return "Opgeslagen in deze browser" + (when ? " · " + when : "");
 }
@@ -1026,7 +1029,7 @@ function applyModel(next, message) {
 function updateBanner() {
   const banner = document.getElementById("banner");
   const dismissed = localStorage.getItem(BANNER_KEY) === "1";
-  const show = ui.editing && !dismissed && !localStorage.getItem(STORAGE_KEY);
+  const show = ui.editing && !dismissed && defaultModelSource === "sample" && !localStorage.getItem(STORAGE_KEY);
   banner.hidden = !show;
 }
 
@@ -1617,9 +1620,23 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("beforeprint", buildPrint);
 
-function init() {
+async function init() {
   const local = loadLocal();
-  model = local || normalize(createSample());
+  if (local) {
+    model = local;
+  } else {
+    try {
+      const response = await fetch("./sv-hillegom-capability-model.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("standaardbestand niet bereikbaar");
+      const data = await response.json();
+      if (!isModel(data)) throw new Error("standaardbestand ongeldig");
+      model = normalize(data);
+      defaultModelSource = "json";
+    } catch (err) {
+      model = normalize(createSample());
+      defaultModelSource = "sample";
+    }
+  }
   fillIdentity();
   fillGithubForm();
   updateBanner();
