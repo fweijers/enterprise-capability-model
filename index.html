@@ -369,7 +369,10 @@
             <button class="menu-item" id="edit-toggle" type="button" aria-pressed="false" data-action="toggle-edit">Bewerken</button>
             <button class="menu-item" type="button" data-action="export-json">JSON exporteren</button>
             <button class="menu-item" type="button" data-action="import-json">JSON importeren</button>
-            <button class="menu-item" type="button" data-action="open-excel">Excel inlezen</button>
+            <button class="menu-item" type="button" data-action="open-excel">CSV uploaden / inlezen</button>
+            <button class="menu-item" type="button" data-action="export-csv">Exporteer bijgewerkte CSV</button>
+            <button class="menu-item" type="button" data-action="download-heatmap">Download heatmap (PNG)</button>
+            <button class="menu-item" type="button" data-action="reset-changes">Reset wijzigingen</button>
             <button class="menu-item" type="button" data-action="print">Afdrukken / PDF</button>
             <button class="menu-item" type="button" data-action="open-github">GitHub</button>
             <button class="menu-item danger edit-only" type="button" data-action="reset-sample">Voorbeeld herstellen</button>
@@ -381,13 +384,7 @@
   <div class="workspace">
     <main class="main">
       <div class="toolbar">
-        <label class="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="Zoek capability, eigenaar of tekst" autocomplete="off" />
-        </label>
         <button class="btn" id="toggle-all-level1" type="button" data-action="toggle-all-level1" aria-pressed="false">Alles openklappen</button>
-        <button class="btn" type="button" data-action="export-csv">Exporteer bijgewerkte CSV</button>
-        <button class="btn" type="button" data-action="download-heatmap">Download heatmap (PNG)</button>
         <div class="color-toolbar">
           <select class="color-select" id="level2-color-mode" aria-label="Heatmap Level 2">
             <option value="domain">Standaardweergave (Domein)</option>
@@ -828,6 +825,7 @@ function statusText() {
 }
 function flash(message) {
   const el = document.getElementById("status");
+  if (!el) return;
   el.textContent = message;
   clearTimeout(statusTimer);
   statusTimer = setTimeout(() => {
@@ -852,23 +850,30 @@ function saveGithubSettings() {
   return g;
 }
 function readGithubForm() {
+  const owner = document.getElementById("gh-owner");
+  const repo = document.getElementById("gh-repo");
+  const branch = document.getElementById("gh-branch");
+  const path = document.getElementById("gh-path");
+  const token = document.getElementById("gh-token");
+  const autoLoad = document.getElementById("gh-auto");
   return {
-    owner: document.getElementById("gh-owner").value.trim(),
-    repo: document.getElementById("gh-repo").value.trim(),
-    branch: document.getElementById("gh-branch").value.trim() || "main",
-    path: document.getElementById("gh-path").value.trim() || "data/model.json",
-    token: document.getElementById("gh-token").value.trim(),
-    autoLoad: document.getElementById("gh-auto").checked
+    owner: owner ? owner.value.trim() : "",
+    repo: repo ? repo.value.trim() : "",
+    branch: branch && branch.value.trim() ? branch.value.trim() : "main",
+    path: path && path.value.trim() ? path.value.trim() : "data/model.json",
+    token: token ? token.value.trim() : "",
+    autoLoad: autoLoad ? autoLoad.checked : false
   };
 }
 function fillGithubForm() {
   const g = loadGithubSettings();
-  document.getElementById("gh-owner").value = g.owner;
-  document.getElementById("gh-repo").value = g.repo;
-  document.getElementById("gh-branch").value = g.branch;
-  document.getElementById("gh-path").value = g.path;
-  document.getElementById("gh-token").value = g.token;
-  document.getElementById("gh-auto").checked = !!g.autoLoad;
+  const values = { "gh-owner": g.owner, "gh-repo": g.repo, "gh-branch": g.branch, "gh-path": g.path, "gh-token": g.token };
+  Object.entries(values).forEach(([id, value]) => {
+    const input = document.getElementById(id);
+    if (input) input.value = value;
+  });
+  const autoLoad = document.getElementById("gh-auto");
+  if (autoLoad) autoLoad.checked = !!g.autoLoad;
 }
 
 function locate(sel) {
@@ -916,6 +921,22 @@ function updateToggleAllLevel1() {
   if (!button) return;
   button.textContent = allOpen ? "Alles inklappen" : "Alles openklappen";
   button.setAttribute("aria-pressed", allOpen ? "true" : "false");
+}
+function openAllLevel1() {
+  allLevel1Groups().forEach((group) => ui.expandedLevel1.add(group.id));
+  ui.expandedLevel2.clear();
+  ui.selection = null;
+  const panel = document.getElementById("panel");
+  if (panel) panel.hidden = true;
+  renderMap();
+}
+function collapseAllLevel1() {
+  ui.expandedLevel1.clear();
+  ui.expandedLevel2.clear();
+  ui.selection = null;
+  const panel = document.getElementById("panel");
+  if (panel) panel.hidden = true;
+  renderMap();
 }
 function toggleAllLevel1() {
   const groups = allLevel1Groups();
@@ -1024,7 +1045,8 @@ function renderBoard() {
     });
   });
   if (!entries.length && !ui.editing) {
-    document.getElementById("board").innerHTML = `<div class="empty">Geen capabilities voor deze zoek- of filterkeuze.</div>`;
+    const board = document.getElementById("board");
+    if (board) board.innerHTML = `<div class="empty">Geen capabilities voor deze zoek- of filterkeuze.</div>`;
     return;
   }
   const extraCategories = [...new Set(entries.map((entry) => entry.category))]
@@ -1032,7 +1054,9 @@ function renderBoard() {
     .sort((a, b) => a.localeCompare(b, "nl"));
   const categories = [...LAYER_ORDER, ...extraCategories];
   if (entries.some((entry) => entry.category === "Overig") || ui.editing) categories.push("Overig");
-  document.getElementById("board").innerHTML = categories.map((category) => {
+  const board = document.getElementById("board");
+  if (!board) return;
+  board.innerHTML = categories.map((category) => {
     const layerEntries = entries.filter((entry) => entry.category === category);
     const cards = layerEntries.map((entry) => entry.html);
     if (ui.editing && category === "Overig") {
@@ -1040,7 +1064,7 @@ function renderBoard() {
     }
     return `<section class="layer" data-category="${esc(category)}"><header class="layer-head"><h2>${esc(category)}</h2></header><div class="layer-grid">${cards.join("")}</div></section>`;
   }).join("");
-  if (ui.editing) document.getElementById("board").insertAdjacentHTML("beforeend", `<button class="add domain-add" type="button" data-action="add-domain">+ Domein</button>`);
+  if (ui.editing) board.insertAdjacentHTML("beforeend", `<button class="add domain-add" type="button" data-action="add-domain">+ Domein</button>`);
   updateLevel2Legend();
   updateToggleAllLevel1();
 }
@@ -1048,9 +1072,12 @@ function renderMap() {
   renderBoard();
 }
 function fillIdentity() {
-  document.getElementById("org-name").value = model.meta.organization;
-  document.getElementById("model-name").value = model.meta.name;
-  document.getElementById("intro").value = model.meta.description;
+  const orgNameInput = document.getElementById("org-name");
+  const modelNameInput = document.getElementById("model-name");
+  const introInput = document.getElementById("intro");
+  if (orgNameInput) orgNameInput.value = model.meta.organization;
+  if (modelNameInput) modelNameInput.value = model.meta.name;
+  if (introInput) introInput.value = model.meta.description;
   document.title = model.meta.organization + " · " + model.meta.name;
 }
 function formatDescriptionHtml(description) {
@@ -1172,14 +1199,33 @@ function toggleTopbarMenu() {
 function setEditing(on) {
   ui.editing = on;
   document.body.classList.toggle("is-editing", on);
-  document.getElementById("edit-toggle").setAttribute("aria-pressed", on ? "true" : "false");
-  document.getElementById("edit-toggle").textContent = on ? "Klaar met bewerken" : "Bewerken";
-  document.getElementById("org-name").readOnly = !on;
-  document.getElementById("model-name").readOnly = !on;
-  document.getElementById("intro").readOnly = !on;
+  const editToggle = document.getElementById("edit-toggle");
+  if (editToggle) {
+    editToggle.setAttribute("aria-pressed", on ? "true" : "false");
+    editToggle.textContent = on ? "Klaar met bewerken" : "Bewerken";
+  }
+  const orgNameInput = document.getElementById("org-name");
+  const modelNameInput = document.getElementById("model-name");
+  const introInput = document.getElementById("intro");
+  if (orgNameInput) orgNameInput.readOnly = !on;
+  if (modelNameInput) modelNameInput.readOnly = !on;
+  if (introInput) introInput.readOnly = !on;
   updateBanner();
   renderMap();
   if (ui.selection) renderPanel();
+}
+async function resetLocalChanges() {
+  if (!confirm("Lokale wijzigingen verwijderen en het standaardmodel herladen?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  try {
+    const response = await fetch("./sv-hillegom-capability-model.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("niet gevonden");
+    const data = await response.json();
+    if (!isModel(data)) throw new Error("ongeldig");
+    applyModel(data, "Lokale wijzigingen gereset naar het standaardmodel.");
+  } catch (err) {
+    applyModel(createSample(), "Lokale wijzigingen gereset naar het voorbeeldmodel.");
+  }
 }
 function applyModel(next, message) {
   model = normalize(next);
@@ -1197,6 +1243,7 @@ function applyModel(next, message) {
 }
 function updateBanner() {
   const banner = document.getElementById("banner");
+  if (!banner) return;
   const dismissed = localStorage.getItem(BANNER_KEY) === "1";
   const show = ui.editing && !dismissed && defaultModelSource === "sample" && !localStorage.getItem(STORAGE_KEY);
   banner.hidden = !show;
@@ -1804,7 +1851,8 @@ document.body.addEventListener("click", (event) => {
   else if (action === "dismiss-banner") {
     localStorage.setItem(BANNER_KEY, "1");
     document.getElementById("banner").hidden = true;
-  } else if (action === "reset-sample") {
+  } else if (action === "reset-changes") resetLocalChanges();
+  else if (action === "reset-sample") {
     if (confirm("Alle lokale wijzigingen vervangen door de voorbeelddata van SV Hillegom?")) applyModel(createSample(), "Voorbeelddata hersteld.");
   } else if (action === "pick-excel") document.getElementById("excel-file").click();
   else if (action === "template") csvTemplate();
@@ -1897,51 +1945,58 @@ function updateLevel2Legend() {
   legend.innerHTML = items + `<button class="legend-reset" type="button" data-action="heatmap-reset">Alles tonen</button>`;
 }
 
-document.getElementById("level2-color-mode").addEventListener("change", (event) => {
+const level2ColorMode = document.getElementById("level2-color-mode");
+if (level2ColorMode) level2ColorMode.addEventListener("change", (event) => {
   ui.level2ColorMode = event.target.value;
   ui.heatmapFocus = null;
   updateLevel2Legend();
   renderMap();
 });
 
-document.getElementById("search").addEventListener("input", (event) => {
+const searchInput = document.getElementById("search");
+if (searchInput) searchInput.addEventListener("input", (event) => {
   ui.query = event.target.value;
   renderMap();
 });
-document.getElementById("org-name").addEventListener("input", (event) => {
+const orgNameInput = document.getElementById("org-name");
+if (orgNameInput) orgNameInput.addEventListener("input", (event) => {
   model.meta.organization = event.target.value;
   document.title = model.meta.organization + " · " + model.meta.name;
   persist();
 });
-document.getElementById("model-name").addEventListener("input", (event) => {
+const modelNameInput = document.getElementById("model-name");
+if (modelNameInput) modelNameInput.addEventListener("input", (event) => {
   model.meta.name = event.target.value;
   document.title = model.meta.organization + " · " + model.meta.name;
   persist();
 });
-document.getElementById("intro").addEventListener("input", (event) => {
+const introInput = document.getElementById("intro");
+if (introInput) introInput.addEventListener("input", (event) => {
   model.meta.description = event.target.value;
   persist();
 });
-document.getElementById("json-file").addEventListener("change", (event) => {
+const jsonFileInput = document.getElementById("json-file");
+if (jsonFileInput) jsonFileInput.addEventListener("change", (event) => {
   const file = event.target.files && event.target.files[0];
   if (file) importJsonFile(file);
   event.target.value = "";
 });
-document.getElementById("excel-file").addEventListener("change", (event) => {
+const excelFileInput = document.getElementById("excel-file");
+if (excelFileInput) excelFileInput.addEventListener("change", (event) => {
   const file = event.target.files && event.target.files[0];
   if (file) handleExcelFile(file);
   event.target.value = "";
 });
 const drop = document.getElementById("excel-drop");
-["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, (event) => {
+if (drop) ["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, (event) => {
   event.preventDefault();
   drop.classList.add("is-over");
 }));
-["dragleave", "drop"].forEach((name) => drop.addEventListener(name, (event) => {
+if (drop) ["dragleave", "drop"].forEach((name) => drop.addEventListener(name, (event) => {
   event.preventDefault();
   drop.classList.remove("is-over");
 }));
-drop.addEventListener("drop", (event) => {
+if (drop) drop.addEventListener("drop", (event) => {
   const file = event.dataTransfer.files && event.dataTransfer.files[0];
   if (file) handleExcelFile(file);
 });
@@ -1950,8 +2005,11 @@ document.querySelectorAll("[data-gh]").forEach((el) => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  if (!document.getElementById("modal-excel").hidden) { closeModal("modal-excel"); return; }
-  if (!document.getElementById("modal-gh").hidden) { closeModal("modal-gh"); return; }
+  closeTopbarMenu();
+  const excelModal = document.getElementById("modal-excel");
+  const githubModal = document.getElementById("modal-gh");
+  if (excelModal && !excelModal.hidden) { closeModal("modal-excel"); return; }
+  if (githubModal && !githubModal.hidden) { closeModal("modal-gh"); return; }
   if (ui.selection) closePanel();
 });
 window.addEventListener("beforeprint", buildPrint);
@@ -1984,7 +2042,8 @@ async function init() {
   fillGithubForm();
   updateBanner();
   setEditing(false);
-  document.getElementById("status").textContent = statusText();
+  const status = document.getElementById("status");
+  if (status) status.textContent = statusText();
   const g = loadGithubSettings();
   if (g.autoLoad) loadFromGithub(true);
 }
