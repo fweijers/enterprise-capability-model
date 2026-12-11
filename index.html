@@ -470,6 +470,7 @@
 
 <script id="app">
 const STORAGE_KEY = "ecm.model.v1";
+const LOCAL_EDIT_KEY = "ecm.model.local-edited.v1";
 const GITHUB_KEY = "ecm.github.v1";
 const BANNER_KEY = "ecm.banner.dismissed";
 const PALETTE = ["#003b7a", "#005bb5", "#2c6aa0", "#2563eb", "#60a5fa", "#475569"];
@@ -651,7 +652,7 @@ let ui = {
 };
 let excel = { headers: [], rows: [], map: {} };
 let statusTimer = 0;
-let defaultModelSource = "sample";
+let defaultModelSource = "csv";
 let startupLoadError = "";
 
 function uid(prefix) {
@@ -793,6 +794,7 @@ function fileSlug() {
 }
 
 function loadLocal() {
+  if (localStorage.getItem(LOCAL_EDIT_KEY) !== "1") return null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
@@ -812,13 +814,14 @@ function loadLocal() {
 function persist() {
   model.meta.updatedAt = new Date().toISOString();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(model));
+  localStorage.setItem(LOCAL_EDIT_KEY, "1");
   const status = document.getElementById("status");
   if (status && !statusTimer) status.textContent = statusText();
 }
 function statusText() {
   if (!localStorage.getItem(STORAGE_KEY)) {
     if (startupLoadError) return startupLoadError;
-    return defaultModelSource === "json" ? "Standaardmodel geladen" : "Voorbeelddata, nog niet opgeslagen in deze browser";
+    return defaultModelSource === "csv" ? "Gepubliceerd CSV-model geladen" : "Standaardmodel geladen";
   }
   const when = model.meta.updatedAt ? new Date(model.meta.updatedAt).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" }) : "";
   return "Opgeslagen in deze browser" + (when ? " · " + when : "");
@@ -1215,17 +1218,10 @@ function setEditing(on) {
   if (ui.selection) renderPanel();
 }
 async function resetLocalChanges() {
-  if (!confirm("Lokale wijzigingen verwijderen en het standaardmodel herladen?")) return;
+  if (!confirm("Lokale wijzigingen verwijderen en de gepubliceerde CSV opnieuw laden?")) return;
   localStorage.removeItem(STORAGE_KEY);
-  try {
-    const response = await fetch("./sv-hillegom-capability-model.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("niet gevonden");
-    const data = await response.json();
-    if (!isModel(data)) throw new Error("ongeldig");
-    applyModel(data, "Lokale wijzigingen gereset naar het standaardmodel.");
-  } catch (err) {
-    applyModel(createSample(), "Lokale wijzigingen gereset naar het voorbeeldmodel.");
-  }
+  localStorage.removeItem(LOCAL_EDIT_KEY);
+  await loadPublishedCsv("Lokale wijzigingen gereset naar de gepubliceerde CSV.");
 }
 function applyModel(next, message) {
   model = normalize(next);
@@ -1519,7 +1515,8 @@ function parseMaturity(v) {
   return labels[key] != null ? labels[key] : 0;
 }
 function treeFromExcel(mode) {
-  const map = currentMap();
+  const selectedMap = currentMap();
+  const map = Object.keys(selectedMap).length ? selectedMap : (excel.map || {});
   if (map.l3 == null) throw new Error("Wijs minimaal een kolom voor Level 3 toe.");
   const domains = mode === "merge" ? JSON.parse(JSON.stringify(model.domains)) : [];
   let currentDomain = "";
@@ -1667,6 +1664,7 @@ function applyExcel() {
   const result = treeFromExcel(mode);
   if (!confirm(mode === "replace" ? "Het huidige model vervangen door de gegevens uit dit bestand?" : "Capabilities op naam aanvullen vanuit dit bestand?")) return;
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LOCAL_EDIT_KEY);
   const next = JSON.parse(JSON.stringify(model));
   next.domains = result.domains;
   applyModel(next, `Model gevuld: ${result.created} nieuw, ${result.updated} bijgewerkt.`);
@@ -2014,29 +2012,52 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("beforeprint", buildPrint);
 
+async function loadPublishedCsv(successMessage) {
+  try {
+    const response = await fetch("data/capmap.csv?v=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("CSV niet gevonden");
+    const text = await response.text();
+    const table = parseCsv(text);
+    if (!table.length) throw new Error("CSV is leeg");
+    const headers = table[0].map((header, index) => String(header || "").trim() || "Kolom " + (index + 1));
+    const rows = table.slice(1).filter((row) => row.some((value) => String(value).trim()));
+    excel = { headers, rows, map: guessMap(headers) };
+    const result = treeFromExcel("replace");
+    if (!result.domains.length) throw new Error("CSV bevat geen geldig model");
+    model = normalize({
+      meta: { schema: 1, name: "Capability Model", organization: "SV Hillegom", description: "", updatedAt: "" },
+      domains: result.domains
+    });
+    defaultModelSource = "csv";
+    startupLoadError = "";
+    fillIdentity();
+    fillGithubForm();
+    updateBanner();
+    setEditing(false);
+    const status = document.getElementById("status");
+    if (status) status.textContent = successMessage || "Gepubliceerd CSV-model geladen";
+    renderMap();
+    return true;
+  } catch (err) {
+    model = normalize({ meta: { schema: 1, name: "Capability Model", organization: "SV Hillegom", description: "", updatedAt: "" }, domains: [] });
+    defaultModelSource = "csv";
+    startupLoadError = "Gepubliceerde CSV kon niet worden geladen: " + (err.message || "onbekende fout") + ".";
+    fillIdentity();
+    fillGithubForm();
+    updateBanner();
+    setEditing(false);
+    renderMap();
+    return false;
+  }
+}
+
 async function init() {
   const local = loadLocal();
   if (local) {
     model = local;
+    defaultModelSource = "csv";
   } else {
-    try {
-      const response = await fetch("./sv-hillegom-capability-model.json", { cache: "no-store" });
-      if (response.status === 404) throw Object.assign(new Error("standaardbestand niet gevonden"), { notFound: true });
-      if (!response.ok) throw Object.assign(new Error("standaardbestand kon niet worden geladen"), { loadFailed: true });
-      const data = await response.json();
-      if (!isModel(data)) throw Object.assign(new Error("standaardbestand ongeldig"), { invalid: true });
-      model = normalize(data);
-      defaultModelSource = "json";
-    } catch (err) {
-      if (err.notFound) {
-        model = normalize(createSample());
-        defaultModelSource = "sample";
-      } else {
-        model = normalize({ meta: { schema: 1, name: "Capability Model", organization: "Organisatie", description: "", updatedAt: "" }, domains: [] });
-        defaultModelSource = "json";
-        startupLoadError = err.invalid ? "Het standaardmodel bevat een ongeldig formaat." : "Het standaardmodel kon niet worden geladen.";
-      }
-    }
+    await loadPublishedCsv();
   }
   fillIdentity();
   fillGithubForm();
