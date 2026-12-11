@@ -74,7 +74,7 @@
   .btn.primary:hover { background: #002f62; }
   .btn.danger { color: var(--danger); background: #fff; }
   .btn[aria-pressed="true"] { background: #003b7a; color: white; border-color: transparent; }
-  .btn:focus-visible, .cap:focus-visible, .nav-btn:focus-visible, .head-btn:focus-visible, .group-btn:focus-visible, .level1-title:focus-visible, .level2-title:focus-visible, .level3-item:focus-visible, .text-action:focus-visible {
+  .btn:focus-visible, .cap:focus-visible, .nav-btn:focus-visible, .head-btn:focus-visible, .group-btn:focus-visible, .level1-title:focus-visible, .level2-title:focus-visible, .level3-item:focus-visible, .text-action:focus-visible, .icon-action:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px;
   }
   .workspace {
@@ -135,6 +135,13 @@
   .level-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 10px; }
   .text-action { border: 0; background: transparent; padding: 6px 0; color: var(--accent-ink); font-size: 13px; font-weight: 600; text-align: left; }
   .text-action:hover { text-decoration: underline; }
+  .level-icon-actions { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .icon-action {
+    width: 28px; height: 28px; padding: 0; border: 1px solid #cbdbea;
+    border-radius: 6px; background: #f8fbff; color: #475569;
+    display: inline-grid; place-items: center; font-size: 15px; line-height: 1;
+  }
+  .icon-action:hover { background: #e8f1fb; border-color: #a9bdd5; color: var(--accent-ink); }
   .level2-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .level2-block {
     min-width: 0; height: 88px; overflow: hidden; padding: 10px 12px;
@@ -310,6 +317,7 @@
           <span aria-hidden="true">⌕</span>
           <input id="search" type="search" placeholder="Zoek capability, eigenaar of tekst" autocomplete="off" />
         </label>
+        <button class="btn" id="toggle-all-level1" type="button" data-action="toggle-all-level1" aria-pressed="false">Alles openklappen</button>
         <div id="status" role="status"></div>
       </div>
       <div class="banner" id="banner">
@@ -418,7 +426,7 @@ const MAP_FIELDS = [
 const LAYER_ORDER = ["Besturend", "Primair", "Ondersteunend"];
 
 const C = (id, name, maturity, owner, description, notes = "") => ({ id, name, maturity, owner, description, notes });
-const G = (id, name, owner, description, capabilities) => ({ id, name, owner, description, capabilities });
+const G = (id, name, owner, description, capabilities, notes = "", boundary = "", sources = "") => ({ id, name, owner, description, capabilities, notes, boundary, sources });
 const D = (id, name, color, owner, description, groups) => ({ id, name, color, owner, description, groups });
 
 function createSample() {
@@ -648,6 +656,9 @@ function normalize(m) {
       g.id = g.id || uid("g");
       g.owner = g.owner || "";
       g.description = g.description || "";
+      g.notes = g.notes || "";
+      g.boundary = g.boundary || "";
+      g.sources = g.sources || "";
       g.type = g.type || "";
       g.capabilities = Array.isArray(g.capabilities) ? g.capabilities : [];
       g.groups = Array.isArray(g.groups) ? g.groups : [];
@@ -798,6 +809,34 @@ function capVisible(c, domainHit, groupHit) {
   if (!ui.query.trim() || domainHit || groupHit) return true;
   return queryMatch([c.name, c.owner, c.description, c.notes]);
 }
+function allLevel1Groups() {
+  return allGroups().filter((group) => {
+    return model.domains.some((domain) => domain.groups.includes(group));
+  });
+}
+function updateToggleAllLevel1() {
+  const groups = allLevel1Groups();
+  const allOpen = groups.length > 0 && groups.every((group) => ui.expandedLevel1.has(group.id));
+  const button = document.getElementById("toggle-all-level1");
+  if (!button) return;
+  button.textContent = allOpen ? "Alles inklappen" : "Alles openklappen";
+  button.setAttribute("aria-pressed", allOpen ? "true" : "false");
+}
+function toggleAllLevel1() {
+  const groups = allLevel1Groups();
+  const allOpen = groups.length > 0 && groups.every((group) => ui.expandedLevel1.has(group.id));
+  if (allOpen) {
+    ui.expandedLevel1.clear();
+    ui.expandedLevel2.clear();
+    closePanel();
+  } else {
+    groups.forEach((group) => ui.expandedLevel1.add(group.id));
+    ui.expandedLevel2.clear();
+    ui.selection = null;
+    document.getElementById("panel").hidden = true;
+    renderMap();
+  }
+}
 function renderBoard() {
   const q = ui.query.trim();
   function visibleCaps(d, l1, l2) {
@@ -819,8 +858,10 @@ function renderBoard() {
       <div class="level2-head"><button class="level2-title" type="button" data-action="expand-level2" data-id="${esc(l2.id)}" aria-expanded="${expanded}">${highlight(l2.name, q)}</button></div>
       ${ui.showLevel2Descriptions.has(l1.id) && l2.description ? `<p class="level-description">${highlight(l2.description, q)}</p>` : ""}
       ${expanded ? `<div class="level-actions">
-        <button class="text-action" type="button" data-action="toggle-level3-descriptions" data-id="${esc(l2.id)}">${showDescriptions ? "Verberg" : "Toon"} beschrijvingen Level 3</button>
-        <button class="text-action" type="button" data-action="collapse-level2" data-id="${esc(l2.id)}">Level 2 inklappen</button>
+        <span class="level-icon-actions">
+          <button class="icon-action" type="button" data-action="toggle-level3-descriptions" data-id="${esc(l2.id)}" title="Toon/verberg beschrijvingen" aria-label="Toon/verberg beschrijvingen Level 3" aria-pressed="${showDescriptions}">▤</button>
+          <button class="icon-action" type="button" data-action="collapse-level2" data-id="${esc(l2.id)}" title="Inklappen" aria-label="Inklappen">↶</button>
+        </span>
       </div><div class="level3-list">${items || (ui.editing ? "" : `<p class="hint">Geen Level 3-capabilities.</p>`)}
         <button class="add edit-only" type="button" data-action="add-capability" data-domain="${esc(d.id)}" data-group="${esc(l2.id)}">+ Level 3</button>
       </div>` : ""}
@@ -841,8 +882,10 @@ function renderBoard() {
       entries.push({ category: l1.category || "Overig", domain: d, html: `<article class="level1-card${expanded ? " is-expanded" : ""}" id="level1-${esc(l1.id)}">
         <div class="level1-head"><button class="level1-title" type="button" data-action="expand-level1" data-id="${esc(l1.id)}" aria-expanded="${expanded}">${highlight(l1.name, q)}</button></div>
         ${expanded ? `<div class="level-actions">
-          <button class="text-action" type="button" data-action="toggle-level2-descriptions" data-id="${esc(l1.id)}">${showDescriptions ? "Verberg" : "Toon"} beschrijvingen Level 2</button>
-          <button class="text-action" type="button" data-action="collapse-level1" data-id="${esc(l1.id)}">Inklappen / Terug naar overzicht</button>
+          <span class="level-icon-actions">
+            <button class="icon-action" type="button" data-action="toggle-level2-descriptions" data-id="${esc(l1.id)}" title="Toon/verberg beschrijvingen" aria-label="Toon/verberg beschrijvingen Level 2" aria-pressed="${showDescriptions}">▤</button>
+            <button class="icon-action" type="button" data-action="collapse-level1" data-id="${esc(l1.id)}" title="Inklappen" aria-label="Inklappen">↶</button>
+          </span>
           <button class="add edit-only" type="button" data-action="add-subgroup" data-domain="${esc(d.id)}" data-group="${esc(l1.id)}">+ Level 2</button>
         </div><div class="level2-list">${nested || (ui.editing ? "" : `<p class="hint">Geen Level 2-capabilities.</p>`)}</div>` : ""}
       </article>` });
@@ -863,9 +906,10 @@ function renderBoard() {
     if (ui.editing && category === "Overig") {
       model.domains.forEach((d) => cards.push(`<div class="edit-domain"><span>${esc(d.name)}</span><button class="add" type="button" data-action="add-group" data-domain="${esc(d.id)}">+ Level 1</button></div>`));
     }
-    return `<section class="layer" data-category="${esc(category)}"><header class="layer-head"><h2>${esc(category)}</h2><small>${layerEntries.length} Level 1-capabilities</small></header><div class="layer-grid">${cards.join("")}</div></section>`;
+    return `<section class="layer" data-category="${esc(category)}"><header class="layer-head"><h2>${esc(category)}</h2></header><div class="layer-grid">${cards.join("")}</div></section>`;
   }).join("");
   if (ui.editing) document.getElementById("board").insertAdjacentHTML("beforeend", `<button class="add domain-add" type="button" data-action="add-domain">+ Domein</button>`);
+  updateToggleAllLevel1();
 }
 function renderMap() {
   renderBoard();
@@ -890,38 +934,12 @@ function renderPanel() {
   const crumb = [loc.domain && loc.domain.name, loc.parentGroup && loc.parentGroup.name, loc.level !== "domain" && loc.group && loc.group.name, loc.level === "capability" ? item.name : ""].filter(Boolean);
   document.getElementById("panel-crumb").textContent = crumb.join("  /  ");
   const fields = [];
-  const typeOptions = [
-    ["", "Nog niet bepaald"], ["standaard", "Standaard"],
-    ["onderscheidend", "Onderscheidend"], ["innovatief", "Innovatief"]
-  ];
   fields.push(`<label class="field"><span>Naam</span><input data-field="name" value="${esc(item.name)}" ${ui.editing ? "" : "readonly"} /></label>`);
-  if (loc.level === "group") {
-    const categoryOptions = [["", "Geen laag"], ...LAYER_ORDER.map((category) => [category, category])];
-    if (item.category && !LAYER_ORDER.includes(item.category)) categoryOptions.push([item.category, item.category]);
-    fields.push(`<label class="field"><span>Domeinlaag</span><select data-field="category" ${ui.editing ? "" : "disabled"}>${categoryOptions.map(([value, label]) => `<option value="${esc(value)}"${(item.category || "") === value ? " selected" : ""}>${esc(label)}</option>`).join("")}</select></label>`);
-  }
-  if (loc.level === "capability") {
-    fields.push(`<div class="field"><span>Volwassenheid</span><div class="seg" role="radiogroup" aria-label="Volwassenheid">${MATURITY.map((m) => {
-      const on = Number(item.maturity) === m.v;
-      return `<button type="button" class="${on ? "is-on" : ""}" data-action="maturity" data-value="${m.v}" title="${esc(m.label)}" ${ui.editing ? "" : "disabled"}>${m.short}<small>${esc(m.v === 0 ? "Geen" : m.label)}</small></button>`;
-    }).join("")}</div></div>`);
-  }
-  fields.push(`<label class="field"><span>Eigenaar</span><input data-field="owner" value="${esc(item.owner || "")}" ${ui.editing ? "" : "readonly"} /></label>`);
-  fields.push(`<label class="field"><span>Type</span><select data-field="type" ${ui.editing ? "" : "disabled"}>${typeOptions.map(([value, label]) => `<option value="${value}"${item.type === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`);
-  const descriptionLabel = { domain: "Beschrijving domein", group: "Beschrijving Level 1", subgroup: "Beschrijving Level 2", capability: "Beschrijving Level 3" };
-  fields.push(`<label class="field"><span>${descriptionLabel[loc.level]}</span><textarea data-field="description" ${ui.editing ? "" : "readonly"}>${esc(item.description || "")}</textarea></label>`);
-  if (loc.level === "capability") {
+  fields.push(`<label class="field"><span>Beschrijving</span><textarea data-field="description" ${ui.editing ? "" : "readonly"}>${esc(item.description || "")}</textarea></label>`);
+  if (loc.level === "subgroup") {
     fields.push(`<label class="field"><span>Toelichting</span><textarea data-field="notes" ${ui.editing ? "" : "readonly"}>${esc(item.notes || "")}</textarea></label>`);
     fields.push(`<label class="field"><span>Afbakening</span><textarea data-field="boundary" ${ui.editing ? "" : "readonly"}>${esc(item.boundary || "")}</textarea></label>`);
     fields.push(`<label class="field"><span>Bronnen</span><textarea data-field="sources" ${ui.editing ? "" : "readonly"}>${esc(item.sources || "")}</textarea></label>`);
-  }
-  if (loc.level === "domain") {
-    fields.push(`<label class="field edit-only"><span>Kleur</span><input data-field="color" type="color" value="${esc(item.color || "#0e6b66")}" /></label>`);
-  }
-  if (loc.level !== "capability") {
-    const caps = loc.level === "domain" ? allCaps([item]) : allCaps([{ groups: [item] }]);
-    const avg = formatAvg(caps);
-    fields.push(`<div class="computed">Gemiddelde volwassenheid ${esc(nlNum(avg))} · ${caps.length} capabilities</div>`);
   }
   fields.push(`<div class="panel-actions edit-only">
     <button class="btn" type="button" data-action="move" data-dir="-1">Omhoog</button>
@@ -1213,6 +1231,9 @@ function treeFromExcel(mode) {
   let currentLevel1Description = "";
   let currentLevel2 = "";
   let currentLevel2Description = "";
+  let currentLevel2Notes = "";
+  let currentLevel2Boundary = "";
+  let currentLevel2Sources = "";
   let created = 0;
   let updated = 0;
   let skipped = 0;
@@ -1225,13 +1246,27 @@ function treeFromExcel(mode) {
     const domainDescription = cellOf(row, map, "domaindesc");
     const level1Description = cellOf(row, map, "l1desc");
     const level2Description = cellOf(row, map, "l2desc");
+    const level2Notes = cellOf(row, map, "notes");
+    const level2Boundary = cellOf(row, map, "boundary");
+    const level2Sources = cellOf(row, map, "sources");
     if (domainValue) currentDomain = domainValue;
     if (categoryValue) currentCategory = categoryValue;
     if (domainDescription) currentDomainDescription = domainDescription;
     if (level1Value) currentLevel1 = level1Value;
     if (level1Description) currentLevel1Description = level1Description;
-    if (l2) currentLevel2 = l2;
+    if (l2) {
+      if (normKey(l2) !== normKey(currentLevel2)) {
+        currentLevel2 = l2;
+        currentLevel2Description = "";
+        currentLevel2Notes = "";
+        currentLevel2Boundary = "";
+        currentLevel2Sources = "";
+      }
+    }
     if (level2Description) currentLevel2Description = level2Description;
+    if (level2Notes) currentLevel2Notes = level2Notes;
+    if (level2Boundary) currentLevel2Boundary = level2Boundary;
+    if (level2Sources) currentLevel2Sources = level2Sources;
     if (!l3) { skipped++; return; }
     const domainName = currentDomain || "Capabilities";
     let domain = domains.find((d) => normKey(d.name) === normKey(domainName));
@@ -1262,6 +1297,9 @@ function treeFromExcel(mode) {
         group.groups.push(parent);
       }
       if (currentLevel2Description) parent.description = currentLevel2Description;
+      if (currentLevel2Notes) parent.notes = currentLevel2Notes;
+      if (currentLevel2Boundary) parent.boundary = currentLevel2Boundary;
+      if (currentLevel2Sources) parent.sources = currentLevel2Sources;
       if (l2owner) parent.owner = l2owner;
     }
     let cap = parent.capabilities.find((c) => normKey(c.name) === normKey(l3));
@@ -1279,9 +1317,6 @@ function treeFromExcel(mode) {
     const maturity = cellOf(row, map, "maturity");
     if (desc) cap.description = desc;
     if (owner) cap.owner = owner;
-    if (notes) cap.notes = notes;
-    if (boundary) cap.boundary = boundary;
-    if (sources) cap.sources = sources;
     if (maturity) cap.maturity = parseMaturity(maturity);
   });
   return { domains, created, updated, skipped };
@@ -1474,6 +1509,7 @@ document.body.addEventListener("click", (event) => {
   else if (action === "open-excel") openModal("modal-excel");
   else if (action === "print") { buildPrint(); window.print(); }
   else if (action === "open-github") { fillGithubForm(); openModal("modal-gh"); }
+  else if (action === "toggle-all-level1") toggleAllLevel1();
   else if (action === "close-modal") closeModal(target.dataset.modal);
   else if (action === "jump") {
     const el = document.getElementById("domain-" + target.dataset.id);
