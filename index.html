@@ -610,6 +610,7 @@ let ui = {
 let excel = { headers: [], rows: [], map: {} };
 let statusTimer = 0;
 let defaultModelSource = "sample";
+let startupLoadError = "";
 
 function uid(prefix) {
   return prefix + "-" + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
@@ -765,6 +766,7 @@ function persist() {
 }
 function statusText() {
   if (!localStorage.getItem(STORAGE_KEY)) {
+    if (startupLoadError) return startupLoadError;
     return defaultModelSource === "json" ? "Standaardmodel geladen" : "Voorbeelddata, nog niet opgeslagen in deze browser";
   }
   const when = model.meta.updatedAt ? new Date(model.meta.updatedAt).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" }) : "";
@@ -1677,14 +1679,21 @@ async function init() {
   } else {
     try {
       const response = await fetch("./sv-hillegom-capability-model.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("standaardbestand niet bereikbaar");
+      if (response.status === 404) throw Object.assign(new Error("standaardbestand niet gevonden"), { notFound: true });
+      if (!response.ok) throw Object.assign(new Error("standaardbestand kon niet worden geladen"), { loadFailed: true });
       const data = await response.json();
-      if (!isModel(data)) throw new Error("standaardbestand ongeldig");
+      if (!isModel(data)) throw Object.assign(new Error("standaardbestand ongeldig"), { invalid: true });
       model = normalize(data);
       defaultModelSource = "json";
     } catch (err) {
-      model = normalize(createSample());
-      defaultModelSource = "sample";
+      if (err.notFound) {
+        model = normalize(createSample());
+        defaultModelSource = "sample";
+      } else {
+        model = normalize({ meta: { schema: 1, name: "Capability Model", organization: "Organisatie", description: "", updatedAt: "" }, domains: [] });
+        defaultModelSource = "json";
+        startupLoadError = err.invalid ? "Het standaardmodel bevat een ongeldig formaat." : "Het standaardmodel kon niet worden geladen.";
+      }
     }
   }
   fillIdentity();
