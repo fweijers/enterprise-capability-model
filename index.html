@@ -46,11 +46,15 @@
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner, .workspace { max-width: 1440px; margin: 0 auto; }
+  .topbar-inner { width: 100%; }
   .topbar-inner {
     display: flex; justify-content: space-between; gap: 18px;
-    align-items: center; padding: 12px 22px; flex-wrap: wrap;
+    align-items: center; padding: 10px 22px; flex-wrap: nowrap;
   }
-  .brand { display: flex; gap: 12px; align-items: center; min-width: 220px; }
+  .brand { display: flex; gap: 10px; align-items: center; min-width: 220px; }
+  .club-logo { width: 46px; height: 46px; flex: none; display: grid; place-items: center; }
+  .club-logo img { width: 46px; height: 46px; object-fit: contain; }
+  .brand-copy { min-width: 0; }
   .mark {
     width: 42px; height: 42px; border-radius: 13px; flex: none;
     background: #003b7a; color: #ffffff;
@@ -64,7 +68,20 @@
   #org-name { font-family: var(--serif); font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
   #model-name { font-size: 13px; color: var(--muted); margin-top: 1px; }
   body.is-editing .brand input { border-bottom: 1px solid var(--line); }
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .tools { display: flex; flex-wrap: nowrap; gap: 8px; justify-content: flex-end; align-items: center; }
+  .topbar-menu { position: relative; flex: none; }
+  .menu-toggle { width: 42px; height: 42px; padding: 0; border-radius: 10px; font-size: 21px; }
+  .topbar-dropdown {
+    position: absolute; top: calc(100% + 8px); right: 0; width: 210px;
+    padding: 8px; background: white; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(40, 30, 10, 0.14); z-index: 20;
+  }
+  .topbar-dropdown[hidden] { display: none; }
+  .topbar-dropdown .menu-item { display: block; width: 100%; border: 0; background: transparent; border-radius: 8px; padding: 9px 10px; text-align: left; font-size: 13px; font-weight: 600; }
+  .topbar-dropdown .menu-item:hover { background: #edf4fb; }
+  .topbar-dropdown .menu-item.danger { color: var(--danger); }
+  .edit-done { display: none; }
+  body.is-editing .edit-done { display: inline-flex; }
   .btn {
     border: 1px solid var(--line); background: white; border-radius: 999px;
     padding: 8px 12px; font-weight: 600; font-size: 13px; line-height: 1.1;
@@ -81,14 +98,26 @@
     display: block; max-width: 1280px; margin: 0 auto; padding: 24px 22px 56px;
   }
   @media (min-width: 1024px) {
-    .topbar-inner { padding-right: 456px; }
     .workspace { padding-right: 456px; }
+  }
+  @media (max-width: 600px) {
+    .topbar-inner { padding: 8px 12px; }
+    .brand { min-width: 0; }
+    .brand input { width: 190px; max-width: 38vw; }
+    .club-logo, .club-logo img { width: 40px; height: 40px; }
+    .page-footer { padding: 0 14px 14px; }
+    #org-name { font-size: 18px; }
+    #model-name { font-size: 12px; }
   }
   #intro, .banner { display: none; }
   body.is-editing #intro, body.is-editing .banner { display: flex; }
   body.is-editing #intro { display: block; }
   .main { max-width: 1280px; min-width: 0; margin: 0 auto; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .page-footer {
+    max-width: 1280px; margin: 0 auto; padding: 0 22px 18px;
+    text-align: right; color: #94a3b8; font-size: 11px; line-height: 1.2;
+  }
   .search {
     display: flex; align-items: center; gap: 8px; background: white;
     border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px;
@@ -293,20 +322,28 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="mark" aria-hidden="true">SVH</div>
-        <div>
+        <div class="club-logo">
+          <img id="club-logo" src="https://www.svhillegom.nl/wp-content/uploads/svhillegom/logo-512-512.png" alt="Logo S.V. Hillegom" />
+        </div>
+        <div class="brand-copy">
           <input id="org-name" aria-label="Organisatie" readonly />
           <input id="model-name" aria-label="Naam van het model" readonly />
         </div>
       </div>
       <div class="tools">
-        <button class="btn" id="edit-toggle" type="button" aria-pressed="false" data-action="toggle-edit">Bewerken</button>
-        <button class="btn" type="button" data-action="export-json">JSON exporteren</button>
-        <button class="btn" type="button" data-action="import-json">JSON importeren</button>
-        <button class="btn" type="button" data-action="open-excel">Excel inlezen</button>
-        <button class="btn" type="button" data-action="print">Afdrukken / PDF</button>
-        <button class="btn" type="button" data-action="open-github">GitHub</button>
-        <button class="btn edit-only" type="button" data-action="reset-sample">Voorbeeld herstellen</button>
+        <button class="btn primary edit-done" id="edit-done" type="button" data-action="toggle-edit">Klaar met bewerken</button>
+        <div class="topbar-menu">
+          <button class="btn menu-toggle" id="menu-toggle" type="button" data-action="toggle-menu" aria-expanded="false" aria-controls="topbar-dropdown" title="Menu">☰</button>
+          <div class="topbar-dropdown" id="topbar-dropdown" hidden>
+            <button class="menu-item" id="edit-toggle" type="button" aria-pressed="false" data-action="toggle-edit">Bewerken</button>
+            <button class="menu-item" type="button" data-action="export-json">JSON exporteren</button>
+            <button class="menu-item" type="button" data-action="import-json">JSON importeren</button>
+            <button class="menu-item" type="button" data-action="open-excel">Excel inlezen</button>
+            <button class="menu-item" type="button" data-action="print">Afdrukken / PDF</button>
+            <button class="menu-item" type="button" data-action="open-github">GitHub</button>
+            <button class="menu-item danger edit-only" type="button" data-action="reset-sample">Voorbeeld herstellen</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -318,7 +355,6 @@
           <input id="search" type="search" placeholder="Zoek capability, eigenaar of tekst" autocomplete="off" />
         </label>
         <button class="btn" id="toggle-all-level1" type="button" data-action="toggle-all-level1" aria-pressed="false">Alles openklappen</button>
-        <div id="status" role="status"></div>
       </div>
       <div class="banner" id="banner">
         <p>Dit is voorbeelddata van SV Hillegom, zodat je het model meteen kunt testen. Bewerken slaat automatisch op in deze browser. Op een andere computer laad of schrijf je het model via GitHub, of via JSON-export.</p>
@@ -329,6 +365,7 @@
     </main>
   </div>
 </div>
+<footer class="page-footer"><div id="status" role="status"></div></footer>
 
 <aside id="panel" hidden aria-labelledby="panel-kicker">
   <div class="panel-h">
@@ -998,6 +1035,21 @@ function toggleDescriptionSet(set, id) {
   else set.add(id);
   renderMap();
 }
+function closeTopbarMenu() {
+  const menu = document.getElementById("topbar-dropdown");
+  const toggle = document.getElementById("menu-toggle");
+  if (!menu || !toggle) return;
+  menu.hidden = true;
+  toggle.setAttribute("aria-expanded", "false");
+}
+function toggleTopbarMenu() {
+  const menu = document.getElementById("topbar-dropdown");
+  const toggle = document.getElementById("menu-toggle");
+  if (!menu || !toggle) return;
+  const opening = menu.hidden;
+  menu.hidden = !opening;
+  toggle.setAttribute("aria-expanded", opening ? "true" : "false");
+}
 function setEditing(on) {
   ui.editing = on;
   document.body.classList.toggle("is-editing", on);
@@ -1496,7 +1548,9 @@ document.body.addEventListener("click", (event) => {
   const target = event.target.closest("[data-action]");
   if (!target) return;
   const action = target.dataset.action;
-  if (action === "toggle-edit") setEditing(!ui.editing);
+  if (action !== "toggle-menu") closeTopbarMenu();
+  if (action === "toggle-menu") toggleTopbarMenu();
+  else if (action === "toggle-edit") setEditing(!ui.editing);
   else if (action === "export-json") exportJson();
   else if (action === "import-json") document.getElementById("json-file").click();
   else if (action === "open-excel") openModal("modal-excel");
@@ -1545,6 +1599,12 @@ document.body.addEventListener("click", (event) => {
     const input = document.getElementById("gh-token");
     input.type = input.type === "password" ? "text" : "password";
   }
+});
+
+document.addEventListener("click", (event) => {
+  const menu = document.getElementById("topbar-dropdown");
+  const toggle = document.getElementById("menu-toggle");
+  if (menu && toggle && !menu.hidden && !menu.contains(event.target) && !toggle.contains(event.target)) closeTopbarMenu();
 });
 
 document.body.addEventListener("input", (event) => {
