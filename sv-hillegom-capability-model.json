@@ -1,0 +1,1314 @@
+{
+  "meta": {
+    "schema": 1,
+    "name": "Capability Model",
+    "organization": "SV Hillegom",
+    "description": "Capability-model van SV Hillegom, een technische dienstverlener met ongeveer 380 medewerkers in midden-Nederland. De kaart laat zien hoe de organisatie waarde levert: van markt en ontwerp tot uitvoering, keten, mensen, finance, informatie en risicobeheersing.",
+    "updatedAt": "2026-12-11T11:47:42.647Z"
+  },
+  "domains": [
+    {
+      "id": "d-3di3kyk8h",
+      "name": "Capabilities",
+      "color": "#003b7a",
+      "owner": "",
+      "description": "",
+      "groups": [
+        {
+          "id": "g-bxo2qb3nh",
+          "name": "1. Vereniging bestuurbaar en toekomstbestendig houden",
+          "owner": "",
+          "description": "SV Hillegom geeft richting aan haar toekomst, organiseert verantwoordelijk bestuur en ontwikkelt zich op basis van inzichten, zodat zij haar sportieve, maatschappelijke en organisatorische ambities duurzaam kan realiseren.",
+          "capabilities": [],
+          "category": "Besturend",
+          "groups": [
+            {
+              "id": "g-3f14ba8dp",
+              "name": "1.1 Verenigingsrichting en samenhang bepalen",
+              "owner": "",
+              "description": "SV Hillegom bepaalt een heldere koers en brengt strategische keuzes, beleid en prioriteiten met elkaar in samenhang.",
+              "capabilities": [
+                {
+                  "id": "c-9oz9k8mlz",
+                  "name": "1.1.1 Verenigingsvisie en langetermijnambities bepalen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom formuleert een herkenbare toekomstvisie en strategische ambities voor sport, gemeenschap, organisatie en middelen.",
+                  "notes": "Geeft richting aan alle andere capabilities en aan keuzes over ontwikkeling en inzet van middelen.",
+                  "boundary": "Jaarplannen, beleidsstukken en overlegvormen zijn instrumenten; zij zijn niet de capability zelf.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-m3n7zsqb8",
+                  "name": "1.1.2 Verenigingsbeleid en prioriteiten samenhangend maken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Strategische keuzes, beleid en prioriteiten versterken elkaar en sluiten aantoonbaar aan op de verenigingskoers.",
+                  "notes": "Voorkomt losse initiatieven die elkaar overlappen of tegenwerken.",
+                  "boundary": "Dagelijkse uitvoeringskeuzes vallen onder operationele processen of andere capabilities.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-qigi1hzu7",
+                  "name": "1.1.3 Strategische belangen en behoeften betrekken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom betrekt de belangen, behoeften en ervaringen van leden, sporters, ouders, vrijwilligers, medewerkers en samenwerkingspartners bij strategische \n\nkeuzes over de toekomst van de vereniging: Inzichten van leden, ouders, vrijwilligers, sporters en partners benutten voor strategische koers, langetermijnambities, beleidskeuzes en grote investeringen.",
+                  "notes": "Vergroot draagvlak en zorgt dat de koers aansluit op wat in en rond de vereniging leeft.",
+                  "boundary": "Algemene ledencommunicatie is een middel; gemeenschap en ontmoeting horen primair bij capability 6.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-uqh1hrqbz",
+              "name": "1.2 Verenigingsbesturing en verantwoording organiseren",
+              "owner": "",
+              "description": "SV Hillegom organiseert heldere verantwoordelijkheden, zorgvuldige besluitvorming en transparante verantwoording.",
+              "capabilities": [
+                {
+                  "id": "c-s4g57eria",
+                  "name": "1.2.1 Rollen, mandaten en verantwoordelijkheden organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Rollen, bevoegdheden en verantwoordelijkheden binnen de vereniging zijn helder, passend en herkenbaar belegd.",
+                  "notes": "Maakt bestuurlijke taken uitvoerbaar en voorkomt onduidelijkheid of onbeheerde risico’s.",
+                  "boundary": "Vrijwilligers werven en begeleiden hoort bij capability 8; hier gaat het om bestuurlijke inrichting.",
+                  "sources": "Statuten en reglementen SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-4m5bz89fj",
+                  "name": "1.2.2 Besluitvorming en medezeggenschap organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Belangrijke verenigingsbesluiten komen zorgvuldig, transparant en volgens geldende afspraken tot stand.",
+                  "notes": "Ondersteunt legitiem bestuur en betrokkenheid van leden.",
+                  "boundary": "Vergaderen is een activiteit; deze capability gaat om het vermogen tot besluitvorming.",
+                  "sources": "Statuten en reglementen SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-io1m1472g",
+                  "name": "1.2.3 Verantwoording en toezicht organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging legt verantwoording af over beleid, resultaten, financiën en risico’s en organiseert passend intern toezicht.",
+                  "notes": "Versterkt vertrouwen van leden, partners en financiers.",
+                  "boundary": "Financiële administratie hoort bij 2.1; bestuurlijke financiële verantwoording hoort hier.",
+                  "sources": "Statuten en reglementen SV Hillegom; Strategisch beleidsplan SV Hillegom",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-3dsr1vxre",
+              "name": "1.3 Verenigingsontwikkeling en bijsturing realiseren",
+              "owner": "",
+              "description": "SV Hillegom volgt relevante ontwikkelingen, leert van ervaringen en realiseert gerichte verbeteringen.",
+              "capabilities": [
+                {
+                  "id": "c-vyhmybs7b",
+                  "name": "1.3.1 Verenigingsprestaties en ontwikkelingen volgen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging volgt resultaten, signalen, ontwikkelingen en risico’s die relevant zijn voor haar doelen.",
+                  "notes": "Levert inzicht voor bestuurlijke keuzes en tijdige bijsturing.",
+                  "boundary": "Registraties en dashboards zijn hulpmiddelen; het gaat om het benutten van inzichten.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-58b8gkhy4",
+                  "name": "1.3.2 Verbeteringen en veranderingen realiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging vertaalt prioriteiten en inzichten naar haalbare verbeteringen in organisatie, aanbod en ondersteuning.",
+                  "notes": "Maakt ontwikkeling structureel in plaats van afhankelijk van losse projecten.",
+                  "boundary": "Projectmanagement is een werkwijze; geen capability op dit niveau.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-d55g3u25c",
+                  "name": "1.3.3 Leren en kennis binnen de vereniging benutten",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Ervaringen, evaluaties en kennis worden gedeeld en toegepast om de vereniging te verbeteren.",
+                  "notes": "Vermindert afhankelijkheid van personen en ondersteunt continu verbeteren.",
+                  "boundary": "Opleiden van vrijwilligers valt onder 8.2; dit gaat om organisatiebreed leren.",
+                  "sources": "Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-kvw9qzn2u",
+          "name": "2. Verenigingsmiddelen duurzaam organiseren",
+          "owner": "",
+          "description": "SV Hillegom organiseert financiële, materiële en externe middelen duurzaam, zodat zij haar ambities kan realiseren en continuïteit behoudt.",
+          "capabilities": [],
+          "category": "Besturend",
+          "groups": [
+            {
+              "id": "g-gtvciyv0z",
+              "name": "2.1 Financiële continuïteit waarborgen",
+              "owner": "",
+              "description": "SV Hillegom plant, beheerst en bewaakt haar financiën, zodat zij aan verplichtingen kan voldoen en duurzaam kan investeren.",
+              "capabilities": [
+                {
+                  "id": "c-2eo7pcwww",
+                  "name": "2.1.1 Financieel beleid en meerjarige planning voeren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging plant inkomsten, uitgaven, investeringen en reserves met oog voor financiële continuïteit.",
+                  "notes": "Geeft zicht op de financiële ruimte voor ambities en verplichtingen.",
+                  "boundary": "Begrotingen en meerjarenramingen zijn instrumenten binnen deze capability.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-wvwaeqtki",
+                  "name": "2.1.2 Financiële positie en liquiditeit bewaken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging bewaakt tijdig of zij aan financiële verplichtingen kan voldoen en voldoende weerbaar is tegen tegenvallers.",
+                  "notes": "Voorkomt financiële verrassingen en ondersteunt tijdige bijsturing.",
+                  "boundary": "Betalingen verwerken is operationeel financieel beheer.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-imwbcp1x4",
+                  "name": "2.1.3 Financiële risico’s en investeringen beheersen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Financiële risico’s en investeringsbeslissingen worden afgewogen tegen doelen, draagkracht en continuïteit.",
+                  "notes": "Beschermt de vereniging tegen onverantwoorde verplichtingen.",
+                  "boundary": "Het verwerven van externe middelen valt onder 2.2.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-y51rfg5ew",
+                  "name": "2.1.4 Financiële administratie en rapportage verzorgen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Financiële transacties en verplichtingen zijn betrouwbaar vastgelegd en inzichtelijk gerapporteerd.",
+                  "notes": "Levert de basis voor financiële sturing en verantwoording.",
+                  "boundary": "Bestuurlijke verantwoording en toezicht horen onder 1.2.3.",
+                  "sources": "Strategisch beleidsplan SV Hillegom",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-o7ub0h3va",
+              "name": "2.2 Verenigingsmiddelen duurzaam verwerven en beheren",
+              "owner": "",
+              "description": "SV Hillegom verwerft, beheert en benut financiële, materiële en externe middelen doelmatig en verantwoord.",
+              "capabilities": [
+                {
+                  "id": "c-isgbg1ev2",
+                  "name": "2.2.1 Lidgebonden inkomsten organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging organiseert contributies en andere lidgebonden bijdragen zorgvuldig en passend bij het verenigingsbeleid.",
+                  "notes": "Draagt bij aan een voorspelbare financiële basis.",
+                  "boundary": "Lidrelaties en wijzigingen van lidmaatschap horen onder 3.3.",
+                  "sources": "SVH-informatiegids jeugd; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-noh692nu1",
+                  "name": "2.2.2 Externe inkomsten en middelen verwerven",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom bouwt relaties op en benut passende mogelijkheden voor sponsoring, subsidies, fondsen, acties, donaties en andere externe bijdragen, zodat aanvullende financiële en materiële middelen beschikbaar komen voor de verenigingsambities.",
+                  "notes": "Vergroot financiële ruimte en vermindert afhankelijkheid van één inkomstenbron.\n\nHieronder vallen ook externe middelen; dit betreft relaties met een primair financieel of materieel doel, anders dan relaties in 6.3 Relaties met de lokale gemeenschap onderhouden.",
+                  "boundary": "Maatschappelijke relaties zonder primair financieel doel horen onder 6.3.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-72cmyjh8m",
+                  "name": "2.2.3 Materialen en inventaris verwerven en beheren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Ballen, kleding, trainingsmaterialen, inventaris en voorraden zijn passend beschikbaar, doelmatig aangeschaft en verantwoord beheerd.",
+                  "notes": "Zorgt voor de benodigde roerende middelen voor sport en vereniging.",
+                  "boundary": "Het ballenhok of de opslagruimte valt onder 9.1.4; de ballen zelf vallen hier.",
+                  "sources": "Waardestroom Wedstrijddag; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-i14a3ul17",
+                  "name": "2.2.4 Contracten en leveranciersrelaties beheren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging beheert afspraken met leveranciers en externe partijen zorgvuldig, doelmatig en passend bij haar belangen.",
+                  "notes": "Ondersteunt continuïteit, kwaliteit en kostenbeheersing.",
+                  "boundary": "Bestuurlijke mandaten voor grote verplichtingen vallen onder 1.2.1.",
+                  "sources": "Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-es3jy5vj5",
+          "name": "3. Verenigingsdeelname en lidmaatschap duurzaam organiseren",
+          "owner": "",
+          "description": "SV Hillegom maakt lidmaatschap en deelname toegankelijk, passend en duurzaam, zodat mensen eenvoudig kunnen toetreden, betrokken blijven en hun verenigingsrelatie zorgvuldig kunnen wijzigen of beëindigen.",
+          "capabilities": [],
+          "category": "Primair",
+          "groups": [
+            {
+              "id": "g-4gwf7z3ik",
+              "name": "3.1 Toetreding tot de vereniging toegankelijk maken",
+              "owner": "",
+              "description": "Potentiële leden en deelnemers kunnen eenvoudig kennismaken, passende informatie vinden en zorgvuldig instromen.",
+              "capabilities": [
+                {
+                  "id": "c-495d7bdpi",
+                  "name": "3.1.1 Kennismaking en oriëntatie faciliteren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Geïnteresseerden kunnen laagdrempelig kennismaken met de vereniging en het sportaanbod.",
+                  "notes": "Helpt potentiële leden een passende keuze te maken.",
+                  "boundary": "Het ontwerpen van het sportaanbod hoort onder 4.1.",
+                  "sources": "SVH-informatiegids jeugd; Home SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-24ule9frs",
+                  "name": "3.1.2 Aanmelding en inschrijving zorgvuldig organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Nieuwe leden kunnen zich duidelijk, betrouwbaar en zorgvuldig aanmelden en inschrijven.",
+                  "notes": "Maakt toetreding eenvoudig en voorkomt onvolledige gegevens.",
+                  "boundary": "Digitale formulieren zijn hulpmiddelen onder 10 Informatievoorziening en digitalisering mogelijk maken",
+                  "sources": "SVH-informatiegids jeugd; Digitale communicatie",
+                  "type": ""
+                },
+                {
+                  "id": "c-7d862g19a",
+                  "name": "3.1.3 Nieuwe leden welkom heten en passend plaatsen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom zorgt dat nieuwe leden, en waar passend hun ouders of verzorgers, zich welkom voelen, snel wegwijs worden en op een passende manier kunnen deelnemen aan de vereniging.\n\nnieuwe leden passend plaatsen” in 3.1.3 en “plaatsing en wachtlijsten zorgvuldig beheren” in 4.2.2 liggen dicht bij elkaar. \n3.1.3 gaat over onboarding en eerste aansluiting, terwijl 4.2.2 gaat over capaciteit, verdeling en gelijke toegang.",
+                  "notes": "Bevordert een goede eerste ervaring en duurzame deelname.",
+                  "boundary": "Sportieve teamindeling valt ook onder 4.1; hier ligt het accent op ledeninstroom.",
+                  "sources": "SVH-informatiegids jeugd; Waardestroom Ledenreis",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-zrfr48hec",
+              "name": "3.2 Lidmaatschap en deelname zorgvuldig ondersteunen",
+              "owner": "",
+              "description": "Leden en deelnemers ontvangen informatie, ondersteuning en praktische randvoorwaarden voor goede deelname.",
+              "capabilities": [
+                {
+                  "id": "c-dwzkvd3gs",
+                  "name": "3.2.1 Ledeninformatie en bereikbaarheid verzorgen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Leden en betrokkenen ontvangen tijdig duidelijke informatie en weten waar zij terechtkunnen met vragen.",
+                  "notes": "perspectief van het lid: informatie, ondersteuning en praktische deelname.  Vertrouwen in de vereniging.",
+                  "boundary": "Communicatiekanalen zijn instrumenten onder 1.4.2.",
+                  "sources": "Digitale communicatie; SVH-informatiegids jeugd",
+                  "type": ""
+                },
+                {
+                  "id": "c-wbkm0qe9g",
+                  "name": "3.2.2 Praktische deelname mogelijk maken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom organiseert de praktische voorwaarden die leden nodig hebben om mee te kunnen doen, waaronder heldere informatie, bereikbaarheid, planning, materialen en passende ondersteuning bij dagelijkse deelname.",
+                  "notes": "Maakt deelname uitvoerbaar voor leden en ouders.",
+                  "boundary": "Sportaanbod en wedstrijdorganisatie vallen onder 4.",
+                  "sources": "SVH-informatiegids jeugd; Waardestroom Ledenreis",
+                  "type": ""
+                },
+                {
+                  "id": "c-gqcltzyr8",
+                  "name": "3.2.3 Ledenvragen en signalen behandelen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging behandelt vragen, verzoeken en signalen van leden zorgvuldig en tijdig.",
+                  "notes": "Versterkt ledenvertrouwen en levert input voor verbetering.",
+                  "boundary": "Sociale veiligheidsmeldingen horen onder 7.2.2.",
+                  "sources": "Waardestroom Ledenreis; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-oy6hra5wy",
+              "name": "3.3 Lidrelaties duurzaam beheren",
+              "owner": "",
+              "description": "SV Hillegom onderhoudt betrouwbare en zorgvuldige relaties met leden gedurende toetreding, deelname, wijziging en beëindiging.",
+              "capabilities": [
+                {
+                  "id": "c-nckq3q9c8",
+                  "name": "3.3.1 Leden- en deelnemergegevens beheren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Gegevens over leden en deelnemers zijn actueel, zorgvuldig en bruikbaar voor de verenigingsrelatie.",
+                  "notes": "Ondersteunt communicatie, deelname, contributie en verantwoording.",
+                  "boundary": "Technische beveiliging valt onder 10.3 Digitale veiligheid en continuïteit waarborgen",
+                  "sources": "Digitale Werkplek & Accountbeheer; Waardestroom Ledenreis",
+                  "type": ""
+                },
+                {
+                  "id": "c-nnfdkhmoj",
+                  "name": "3.3.2 Lidmaatschapswijzigingen en beëindiging begeleiden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Wijzigingen, overstappen en beëindiging van lidmaatschap verlopen zorgvuldig en duidelijk.",
+                  "notes": "Houdt gegevens betrouwbaar en biedt ruimte voor behoudsgesprekken waar dat past.",
+                  "boundary": "Contributie-inning hoort onder 2.2.1.",
+                  "sources": "SVH-informatiegids jeugd; Waardestroom Ledenreis",
+                  "type": ""
+                },
+                {
+                  "id": "c-5fhgzdfqn",
+                  "name": "3.3.3 Ledenbehoud en hernieuwde betrokkenheid bevorderen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging herkent uitvalsignalen en stimuleert waar passend behoud of terugkeer van leden.",
+                  "notes": "Draagt bij aan duurzame deelname en een stabiele gemeenschap.",
+                  "boundary": "Sportplezier en motivatie van sporters vallen onder 5.3.",
+                  "sources": "Waardestroom Ledenreis; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-h8zp3y347",
+          "name": "4. Passend voetbal- en handbalaanbod bieden",
+          "owner": "",
+          "description": "SV Hillegom biedt een toegankelijk, gevarieerd en passend aanbod van voetbal en handbal, zodat mensen op een voor hen geschikte manier kunnen sporten.",
+          "capabilities": [],
+          "category": "Primair",
+          "groups": [
+            {
+              "id": "g-mw3taq5wk",
+              "name": "4.1 Sportaanbod passend vormgeven",
+              "owner": "",
+              "description": "SV Hillegom ontwikkelt en onderhoudt een aanbod dat past bij uiteenlopende leeftijden, niveaus, ambities en vormen van deelname.",
+              "capabilities": [
+                {
+                  "id": "c-30ut9plm2",
+                  "name": "4.1.1 Doelgroepen en sportbehoeften begrijpen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging gebruikt inzicht in doelgroepen, ambities en behoeften om haar aanbod passend te houden.",
+                  "notes": "Vormt de basis voor een aanbod dat aansluit op leden en potentiële deelnemers.",
+                  "boundary": "Ledenwerving en inschrijving vallen onder 3.1.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; SVH-informatiegids jeugd",
+                  "type": ""
+                },
+                {
+                  "id": "c-rx6fdhdm1",
+                  "name": "4.1.2 Sportvormen, teams en activiteiten ontwikkelen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Voetbal- en handbalactiviteiten, teams en sportvormen zijn passend ingericht voor leeftijd, niveau en ambitie.",
+                  "notes": "Maakt differentiatie in deelname en beleving mogelijk.",
+                  "boundary": "Technische ontwikkeling binnen teams valt onder 5.1.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom; SVH-informatiegids jeugd",
+                  "type": ""
+                },
+                {
+                  "id": "c-z6gegx68u",
+                  "name": "4.1.3 Aanbodscapaciteit afstemmen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging stemt teams, trainingsmomenten, begeleiding en beschikbare ruimte zo goed mogelijk op elkaar af.",
+                  "notes": "Voorkomt dat vraag, capaciteit en mogelijkheden uit balans raken.",
+                  "boundary": "Veld- en ruimtebeschikbaarheid valt onder 9.1; vrijwilligersbeschikbaarheid onder 8.",
+                  "sources": "Waardestroom Wedstrijddag; Probleemanalyse",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-ysngatwrh",
+              "name": "4.2 Sportdeelname toegankelijk maken",
+              "owner": "",
+              "description": "Iedereen die wil deelnemen krijgt een eerlijke en passende mogelijkheid om mee te doen, binnen de mogelijkheden van de vereniging.",
+              "capabilities": [
+                {
+                  "id": "c-igepe4bqf",
+                  "name": "4.2.1 Praktische en financiële deelnamebarrières verminderen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom herkent en vermindert praktische en financiële belemmeringen die deelname aan sport en verenigingsactiviteiten in de weg kunnen staan, zodat zoveel mogelijk mensen kunnen meedoen.",
+                  "notes": "Ondersteunt een toegankelijk aanbod voor uiteenlopende deelnemers.",
+                  "boundary": "Sociale veiligheid en inclusie vallen onder 7.2; financiële continuïteit onder 2.1.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-phtriuj9a",
+                  "name": "4.2.2 Plaatsing en wachtlijsten zorgvuldig beheren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Beschikbare plekken en eventuele wachtlijsten worden eerlijk, transparant en zorgvuldig beheerd.",
+                  "notes": "Ondersteunt gelijke kansen en een betrouwbaar instroomproces.",
+                  "boundary": "Aanmelding en registratie vallen onder 3.1 en 3.3.",
+                  "sources": "Waardestroom Ledenreis; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-di64xwfs1",
+                  "name": "4.2.3 Passende deelnameafspraken maken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging maakt waar nodig passende afspraken om deelname voor leden mogelijk te maken.",
+                  "notes": "Maakt maatwerk mogelijk binnen de uitgangspunten en draagkracht van de vereniging.",
+                  "boundary": "Sportieve begeleiding valt onder 5; sociale veiligheid onder 7.",
+                  "sources": "Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-h72ab3z8q",
+              "name": "4.3 Sportactiviteiten betrouwbaar organiseren",
+              "owner": "",
+              "description": "Trainingen, wedstrijden en overige sportactiviteiten vinden gepland, veilig en voorspelbaar plaats.",
+              "capabilities": [
+                {
+                  "id": "c-elz27qm7l",
+                  "name": "4.3.1 Trainingen en wedstrijden plannen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Trainingen, wedstrijden en andere sportactiviteiten zijn tijdig en samenhangend gepland.",
+                  "notes": "perspectief van de activiteit: organiseren en betrouwbaar laten verlopen.\nGeeft deelnemers, begeleiders en vrijwilligers voorspelbaarheid.",
+                  "boundary": "De digitale planningstool is een instrument onder 10 Informatievoorziening en digitalisering mogelijk maken.",
+                  "sources": "Waardestroom Wedstrijddag; Digitale communicatie",
+                  "type": ""
+                },
+                {
+                  "id": "c-2lz7b5ocb",
+                  "name": "4.3.2 Wedstrijddagen en activiteiten coördineren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Wedstrijddagen en sportactiviteiten verlopen georganiseerd, met voldoende afstemming tussen betrokkenen.",
+                  "notes": "Zorgt voor een ordelijke en betrouwbare setting voor sporters en bezoekers.",
+                  "boundary": "Accommodatiebeschikbaarheid valt onder 9.1; vrijwilligersinzet onder 8.",
+                  "sources": "Waardestroom Wedstrijddag",
+                  "type": ""
+                },
+                {
+                  "id": "c-anncd3iq8",
+                  "name": "4.3.3 Deelnemers en betrokkenen over activiteiten informeren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Betrokkenen ontvangen tijdig relevante informatie over trainingen, wedstrijden en wijzigingen.",
+                  "notes": "Beperkt onduidelijkheid en vergroot betrouwbare deelname.",
+                  "boundary": "Digitale communicatievoorzieningen vallen onder 10.1 Digitale samenwerking en communicatie faciliteren.",
+                  "sources": "Digitale communicatie; Waardestroom Wedstrijddag",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-cj5v74sb9",
+          "name": "5. Sporters ontwikkelen en laten presteren",
+          "owner": "",
+          "description": "SV Hillegom stelt sporters in staat zich met plezier, vertrouwen en passende ambitie te ontwikkelen en te presteren.",
+          "capabilities": [],
+          "category": "Primair",
+          "groups": [
+            {
+              "id": "g-u3dyb6vg8",
+              "name": "5.1 Sportieve ontwikkeling begeleiden",
+              "owner": "",
+              "description": "Sporters krijgen begeleiding die hen helpt technische, tactische, fysieke en mentale vaardigheden passend bij hun fase en niveau te ontwikkelen.",
+              "capabilities": [
+                {
+                  "id": "c-l6pk2myu3",
+                  "name": "5.1.1 Ontwikkellijnen en leerdoelen vormgeven",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom hanteert en onderhoudt herkenbare ontwikkellijnen, leerdoelen en uitgangspunten voor training, coaching en spel, zodat sporters zich leeftijdsgericht, passend bij hun niveau en in lijn met de verenigingsidentiteit ontwikkelen.",
+                  "notes": "Geeft richting aan training, coaching en ontwikkeling.",
+                  "boundary": "Het aanbod van teams en sportvormen valt onder 4.1.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-dfvrecl12",
+                  "name": "5.1.2 Training en coaching passend aanbieden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Sporters krijgen trainingen en coaching die aansluiten op leeftijd, niveau en ontwikkelbehoefte.",
+                  "notes": "Maakt gerichte en plezierige groei mogelijk.",
+                  "boundary": "Het werven en ontwikkelen van trainers als vrijwilligers valt onder 8.2.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-qpa206wad",
+                  "name": "5.1.3 Ontwikkeling van sporters volgen en bespreken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Sporters ontvangen passende feedback en inzicht in hun ontwikkeling.",
+                  "notes": "Vergroot eigenaarschap en helpt begeleiding tijdig bij te sturen.",
+                  "boundary": "Ledenadministratie valt onder 3.3; digitale hulpmiddelen onder 10. Informatievoorziening en digitalisering mogelijk maken.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-1t0vl3jmh",
+              "name": "5.2 Prestaties en talent passend ondersteunen",
+              "owner": "",
+              "description": "Sporters met ambitie en potentieel krijgen passende mogelijkheden om zich te meten, uit te dagen en verantwoord te presteren.",
+              "capabilities": [
+                {
+                  "id": "c-xn06sza0q",
+                  "name": "5.2.1 Talent en ambitie herkennen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging herkent sporters met ambitie en ontwikkelpotentieel op een zorgvuldige en passende manier.\nSV Hillegom herkent talent en ambitie tijdig en organiseert passende ontwikkel- en doorstroommogelijkheden tussen teams en leeftijdsgroepen.",
+                  "notes": "Biedt uitgangspunten voor passende uitdaging en begeleiding.",
+                  "boundary": "Selectieprocedures zijn instrumenten; de capability richt zich op passende ondersteuning.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-k5rxujxdg",
+                  "name": "5.2.2 Passende sportieve uitdaging bieden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Sporters krijgen mogelijkheden om zich op een passend niveau te meten en uit te dagen.",
+                  "notes": "Ondersteunt ontwikkeling zonder sportplezier en welzijn uit het oog te verliezen.",
+                  "boundary": "Het algemene aanbod valt onder 4.1; veiligheid en welzijn onder 7.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-fvv0r99av",
+                  "name": "5.2.3 Selectie en doorstroom zorgvuldig begeleiden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Overgangen tussen teams of niveaus verlopen transparant, zorgvuldig en passend bij de sporter.",
+                  "notes": "Beschermt vertrouwen, ontwikkeling en sportplezier.",
+                  "boundary": "Ledeninstroom valt onder 3.1.3; teamaanbod onder 4.1.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-28gj67tnr",
+              "name": "5.3 Sportplezier en duurzame sportdeelname versterken",
+              "owner": "",
+              "description": "Sporters behouden plezier, motivatie en vertrouwen, zodat zij langdurig en op een gezonde manier kunnen blijven sporten.",
+              "capabilities": [
+                {
+                  "id": "c-pct5xgcya",
+                  "name": "5.3.1 Sportplezier en motivatie bevorderen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Sporters ervaren plezier, uitdaging, erkenning en een positieve sportbeleving.",
+                  "notes": "de beleving en duurzame deelname van de sporter:\nSportplezier is een belangrijke voorwaarde voor behoud en ontwikkeling.",
+                  "boundary": "Cultuurbrede normen en sociale veiligheid vallen onder 7.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-duvahqwdm",
+                  "name": "5.3.2 Verantwoorde sportbelasting ondersteunen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom ondersteunt sporters en begeleiders bij een verantwoorde balans tussen training, wedstrijden, herstel en individuele belastbaarheid, zodat sporters zich veilig en duurzaam kunnen ontwikkelen.",
+                  "notes": "Helpt uitval en overbelasting voorkomen: coaching op plezier en belasting.",
+                  "boundary": "Medische behandeling valt buiten de scope van de vereniging.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-weu71ux5i",
+                  "name": "5.3.3 Uitval en afhaken tijdig signaleren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging herkent signalen van afnemende betrokkenheid of dreigende uitval en handelt waar passend.",
+                  "notes": "Vergroot de kans op behoud, herstel van plezier of passende alternatieven.",
+                  "boundary": "Formele opzegging en ledenadministratie vallen onder 3.3.",
+                  "sources": "Waardestroom Ledenreis; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-rc5rsk8wi",
+          "name": "6. Leden en verenigingsgemeenschap verbinden",
+          "owner": "",
+          "description": "SV Hillegom versterkt ontmoeting, betrokkenheid en onderlinge verbondenheid, zodat leden, ouders, vrijwilligers en andere betrokkenen zich onderdeel voelen van één vereniging.",
+          "capabilities": [],
+          "category": "Primair",
+          "groups": [
+            {
+              "id": "g-dysoiouj2",
+              "name": "6.1 Betrokkenheid en ontmoeting bevorderen",
+              "owner": "",
+              "description": "Leden en betrokkenen ervaren voldoende mogelijkheden om elkaar te ontmoeten, mee te doen en zich verbonden te voelen met teams en vereniging.",
+              "capabilities": [
+                {
+                  "id": "c-ohu04glc5",
+                  "name": "6.1.1 Ontmoeting rond sport en vereniging faciliteren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging creëert mogelijkheden voor leden en betrokkenen om elkaar te ontmoeten rond sport en verenigingsactiviteiten.",
+                  "notes": "Versterkt sociale binding en clubgevoel.",
+                  "boundary": "Horeca-exploitatie en evenementlogistiek zijn processen en instrumenten.",
+                  "sources": "Waardestroom Evenementen; Home SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-1lx69woy7",
+                  "name": "6.1.2 Ledenparticipatie stimuleren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Leden en betrokkenen krijgen passende mogelijkheden om ideeën, inzet en betrokkenheid in te brengen.",
+                  "notes": "Vergroot eigenaarschap en draagvlak.",
+                  "boundary": "Formele besluitvorming en medezeggenschap vallen onder 1.2.2.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-q7twksldi",
+                  "name": "6.1.3 Verenigingsactiviteiten verbinden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Activiteiten binnen de vereniging worden benut om teams, leeftijdsgroepen en geledingen met elkaar te verbinden.",
+                  "notes": "Doorbreekt eilandvorming en versterkt de vereniging als geheel.",
+                  "boundary": "De operationele organisatie van activiteiten valt onder processen en werkinstructies.",
+                  "sources": "Waardestroom Evenementen; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-3xbhkcd1e",
+              "name": "6.2 Verenigingsidentiteit en trots versterken",
+              "owner": "",
+              "description": "SV Hillegom maakt identiteit, waarden, geschiedenis en prestaties zichtbaar, zodat betrokkenen zich ermee kunnen identificeren en er trots op kunnen zijn.",
+              "capabilities": [
+                {
+                  "id": "c-ad1lssh9x",
+                  "name": "6.2.1 Verenigingsidentiteit en gedeeld verhaal uitdragen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom maakt haar identiteit, historie, ambities, waarden en het verhaal van de vereniging herkenbaar en beleefbaar voor leden, vrijwilligers, bezoekers, partners en de lokale omgeving.",
+                  "notes": "Geeft leden en betrokkenen een gedeeld referentiekader.",
+                  "boundary": "Gedragsregels zijn instrumenten onder 7.1 en 7.2.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Statuut normen en waarden",
+                  "type": ""
+                },
+                {
+                  "id": "c-l1e5jwc3a",
+                  "name": "6.2.2 Verenigingsgeschiedenis en prestaties zichtbaar maken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging deelt geschiedenis, tradities en prestaties op een manier die verbondenheid en trots versterkt.",
+                  "notes": "Ondersteunt continuïteit tussen generaties leden en vrijwilligers.",
+                  "boundary": "Marketingmiddelen en communicatiekanalen zijn instrumenten.",
+                  "sources": "Home SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-0dcb35wt2",
+                  "name": "6.2.3 Waardering en erkenning organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Inzet, prestaties en bijdragen van leden en betrokkenen worden gezien en passend gewaardeerd.",
+                  "notes": "Versterkt motivatie en duurzame betrokkenheid.",
+                  "boundary": "Vrijwilligerswaardering heeft een directe relatie met 8.3, maar is breder dan vrijwilligers alleen.",
+                  "sources": "Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-7zh5uyohz",
+              "name": "6.3 Relaties met de lokale gemeenschap onderhouden",
+              "owner": "",
+              "description": "SV Hillegom onderhoudt duurzame relaties met inwoners, scholen, maatschappelijke organisaties, ondernemers en andere lokale partners.",
+              "capabilities": [
+                {
+                  "id": "c-6zvxk3s3j",
+                  "name": "6.3.1 Lokale partnerschappen ontwikkelen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging werkt samen met relevante lokale organisaties, ondernemers en instellingen.",
+                  "notes": "Vergroot maatschappelijke verbinding en kansen voor de vereniging.\nDite betreft maatschappelijke en lokale relaties, vertrouwen en verbinding.",
+                  "boundary": "Sponsoring gericht op inkomsten valt onder 2.2.2.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Home SV Hillegom",
+                  "type": ""
+                },
+                {
+                  "id": "c-ghnljpvul",
+                  "name": "6.3.2 Maatschappelijke betrokkenheid vormgeven",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging draagt op passende wijze bij aan lokale maatschappelijke initiatieven en verbinding.",
+                  "notes": "Versterkt maatschappelijke waarde en legitimiteit.",
+                  "boundary": "Commerciële activiteiten met primair financieel doel vallen onder 2.2.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-i8n5zzacx",
+                  "name": "6.3.3 Externe reputatie en zichtbaarheid onderhouden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging onderhoudt een betrouwbare en herkenbare positie in de lokale omgeving.",
+                  "notes": "Ondersteunt vertrouwen, instroom, partnerschappen en betrokkenheid.",
+                  "boundary": "Website en sociale media zijn instrumenten onder 1.4.2.",
+                  "sources": "Home SV Hillegom; Digitale communicatie",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-g7voka5p4",
+          "name": "7. Veilige en inclusieve sportcultuur waarborgen",
+          "owner": "",
+          "description": "SV Hillegom biedt een omgeving waarin iedereen met respect wordt behandeld, zich veilig voelt en eerlijk kan deelnemen aan sport en verenigingsleven.",
+          "capabilities": [],
+          "category": "Primair",
+          "groups": [
+            {
+              "id": "g-02j9o8xbs",
+              "name": "7.1 Positieve sportcultuur bevorderen",
+              "owner": "",
+              "description": "SV Hillegom bevordert respectvolle, sportieve en verantwoordelijke omgangsvormen binnen de vereniging.",
+              "capabilities": [
+                {
+                  "id": "c-3mfo2d5b3",
+                  "name": "7.1.1 Gedragsnormen en sportwaarden uitdragen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging bevordert herkenbare normen voor respectvol, sportief en verantwoordelijk gedrag.",
+                  "notes": "de verenigingbrede normen, omgangsvormen en cultuur:\nMaakt gewenst gedrag herkenbaar en bespreekbaar.",
+                  "boundary": "Het statuut en gedragsregels zijn instrumenten; zij zijn niet de capability zelf.",
+                  "sources": "Statuut normen en waarden; Gedragsregels ongewenste intimiteiten",
+                  "type": ""
+                },
+                {
+                  "id": "c-2uzdcu1vu",
+                  "name": "7.1.2 Positief gedrag stimuleren en begrenzen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Positief gedrag wordt gestimuleerd en ongewenst gedrag wordt tijdig en passend begrensd.\nSV Hillegom bevordert een sportomgeving waarin gezonde, veilige en verantwoordelijke keuzes normaal zijn voor sporters, ouders, vrijwilligers en bezoekers.",
+                  "notes": "Draagt bij aan een prettig sportklimaat voor sporters, ouders, vrijwilligers en bezoekers.",
+                  "boundary": "Sancties en procedures zijn instrumenten op een lager niveau.",
+                  "sources": "Statuut normen en waarden; Gedragsregels ongewenste intimiteiten",
+                  "type": ""
+                },
+                {
+                  "id": "c-tqtjoydsg",
+                  "name": "7.1.3 Sportklimaat bespreken en verbeteren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging bespreekt ervaringen met de sportcultuur en zet verbeteringen in gang.",
+                  "notes": "Houdt de cultuur levend en voorkomt dat normen alleen op papier staan.\nnormstelling, voorbeeldgedrag en cultuurinterventies",
+                  "boundary": "Bestuurlijke verbetersturing valt onder 1.3.",
+                  "sources": "Statuut normen en waarden; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-u7yyaigta",
+              "name": "7.2 Sociale veiligheid en inclusie beschermen",
+              "owner": "",
+              "description": "SV Hillegom voorkomt sociale onveiligheid en uitsluiting en handelt zorgvuldig wanneer signalen of incidenten zich voordoen.",
+              "capabilities": [
+                {
+                  "id": "c-rj63rfumy",
+                  "name": "7.2.1 Sociale veiligheid preventief organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging organiseert maatregelen die sociale onveiligheid, grensoverschrijdend gedrag en uitsluiting helpen voorkomen.",
+                  "notes": "Beschermt leden en betrokkenen en ondersteunt een veilige sportomgeving.",
+                  "boundary": "Vertrouwenscontactpersonen en Verklaring Omtrent het Gedrag zijn instrumenten.",
+                  "sources": "Gedragsregels ongewenste intimiteiten; Statuut normen en waarden",
+                  "type": ""
+                },
+                {
+                  "id": "c-mkijqrs7f",
+                  "name": "7.2.2 Meldingen en incidenten zorgvuldig behandelen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Meldingen, signalen en incidenten worden veilig, zorgvuldig en volgens passende afspraken opgepakt.",
+                  "notes": "Zorgt voor bescherming, opvolging en leren van incidenten.",
+                  "boundary": "Juridische of medische behandeling valt buiten de scope; zo nodig volgt doorverwijzing.",
+                  "sources": "Gedragsregels ongewenste intimiteiten; Statuut normen en waarden",
+                  "type": ""
+                },
+                {
+                  "id": "c-rvpfi56pu",
+                  "name": "7.2.3 Inclusieve deelname en bejegening bevorderen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Iedereen wordt respectvol bejegend en krijgt een eerlijke kans om zich welkom en betrokken te voelen.",
+                  "notes": "Versterkt toegankelijkheid en gelijkwaardigheid.",
+                  "boundary": "Aanbodscapaciteit en plaatsing vallen onder 4.2; dit gaat over de sociale omgeving en bejegening.",
+                  "sources": "Statuut normen en waarden; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-8phh5q2i6",
+          "name": "8. Vrijwillige inzet duurzaam organiseren",
+          "owner": "",
+          "description": "SV Hillegom organiseert vrijwillige inzet duurzaam, zodat voldoende mensen zich betrokken voelen, passend kunnen bijdragen en zich kunnen ontwikkelen.",
+          "capabilities": [],
+          "category": "Ondersteunend",
+          "groups": [
+            {
+              "id": "g-0v26if5ll",
+              "name": "8.1 Vrijwilligers betrekken en laten instromen",
+              "owner": "",
+              "description": "SV Hillegom bereikt, werft en verwelkomt vrijwilligers voor rollen die de vereniging nodig heeft.",
+              "capabilities": [
+                {
+                  "id": "c-bk4e2v3g4",
+                  "name": "8.1.1 Vrijwilligersbehoefte bepalen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging bepaalt welke vrijwillige rollen, capaciteit en kennis nodig zijn voor haar ambities en activiteiten.",
+                  "notes": "Geeft richting aan gerichte werving en voorkomt ad-hoc afhankelijkheid.",
+                  "boundary": "Formele bestuursrollen vallen onder 1.2; hier gaat het om vrijwillige inzet.",
+                  "sources": "Waardestroom Vrijwilligersreis; Probleemanalyse",
+                  "type": ""
+                },
+                {
+                  "id": "c-0gihh9cpc",
+                  "name": "8.1.2 Vrijwilligers werven en interesseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging bereikt en enthousiasmeert mensen voor passende vrijwillige inzet.",
+                  "notes": "Vergroot de beschikbare inzet en spreidt verantwoordelijkheden.",
+                  "boundary": "Communicatiekanalen zijn instrumenten onder 1.4.2.",
+                  "sources": "Waardestroom Vrijwilligersreis; Probleemanalyse",
+                  "type": ""
+                },
+                {
+                  "id": "c-2fb53jh0m",
+                  "name": "8.1.3 Vrijwilligers zorgvuldig laten starten",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Nieuwe vrijwilligers krijgen een duidelijke introductie, passende rol en benodigde basisinformatie.",
+                  "notes": "Vergroot de kans op een goede start en duurzame inzet.",
+                  "boundary": "Opleiding en verdere ontwikkeling vallen onder 8.2.",
+                  "sources": "Waardestroom Vrijwilligersreis",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-0ti3r2gw7",
+              "name": "8.2 Vrijwilligers passend laten bijdragen en ontwikkelen",
+              "owner": "",
+              "description": "Vrijwilligers krijgen rollen, begeleiding en ontwikkelmogelijkheden die passen bij hun inzet en de behoeften van de vereniging.",
+              "capabilities": [
+                {
+                  "id": "c-bc3esgrmd",
+                  "name": "8.2.1 Vrijwilligersrollen en inzet afstemmen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Vrijwilligers worden ingezet in rollen die aansluiten op behoefte, beschikbaarheid, talent en verantwoordelijkheid.",
+                  "notes": "Vergroot kwaliteit, plezier en continuïteit.",
+                  "boundary": "Roosteren is een operationeel proces; de capability gaat om passende inzet.",
+                  "sources": "Waardestroom Vrijwilligersreis; Probleemanalyse",
+                  "type": ""
+                },
+                {
+                  "id": "c-5f8i8oygw",
+                  "name": "8.2.2 Vrijwilligers begeleiden en ondersteunen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Vrijwilligers krijgen aanspreekpunten, hulpmiddelen en ondersteuning om hun rol goed te kunnen uitvoeren.",
+                  "notes": "Verkleint uitval en verbetert de kwaliteit van de bijdrage.",
+                  "boundary": "Materiële hulpmiddelen vallen onder 2.2; digitale middelen onder 1.4.",
+                  "sources": "Waardestroom Vrijwilligersreis",
+                  "type": ""
+                },
+                {
+                  "id": "c-3dw8g5qy4",
+                  "name": "8.2.3 Vrijwilligers ontwikkelen en opleiden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Vrijwilligers kunnen kennis en vaardigheden ontwikkelen die nodig zijn voor hun huidige of toekomstige rol.",
+                  "notes": "Ondersteunt kwaliteit, veiligheid en doorgroei binnen de vereniging.",
+                  "boundary": "Sporters ontwikkelen valt onder 5; dit betreft vrijwilligers in hun rol.",
+                  "sources": "Beleidsplan Jeugdvoetbal SV Hillegom; Waardestroom Vrijwilligersreis",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-alaijqk2w",
+              "name": "8.3 Vrijwilligers duurzaam verbonden houden",
+              "owner": "",
+              "description": "SV Hillegom waardeert, ondersteunt en behoudt vrijwilligers, zodat vrijwillige inzet duurzaam beschikbaar blijft.",
+              "capabilities": [
+                {
+                  "id": "c-9ty8mzvci",
+                  "name": "8.3.1 Vrijwilligers waarderen en erkennen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging ziet en waardeert vrijwillige inzet op een passende en geloofwaardige manier.",
+                  "notes": "Vergroot motivatie, verbondenheid en behoud.\nWaardering voor vrijwilligers is expliciet onderdeel.",
+                  "boundary": "Verenigingsbrede waardering valt ook onder 6.2.3; hier ligt de focus op vrijwilligersbehoud.",
+                  "sources": "Waardestroom Vrijwilligersreis; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-rulugnznf",
+                  "name": "8.3.2 Vrijwilligerswelzijn en belastbaarheid bewaken",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging bewaakt of vrijwillige inzet haalbaar, veilig en duurzaam blijft.",
+                  "notes": "Vermindert overbelasting en uitval van sleutelpersonen.",
+                  "boundary": "Sociale veiligheid valt onder 7.2; dit gaat om duurzame inzetbaarheid.",
+                  "sources": "Waardestroom Vrijwilligersreis; Probleemanalyse",
+                  "type": ""
+                },
+                {
+                  "id": "c-ls9i5s2r5",
+                  "name": "8.3.3 Vrijwilligersbehoud en opvolging organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging stimuleert behoud, kennisoverdracht en tijdige opvolging van vrijwilligers.",
+                  "notes": "Beperkt kwetsbaarheid bij vertrek van ervaren vrijwilligers.",
+                  "boundary": "Bestuurlijke continuïteit valt mede onder 1.2 en 1.3.",
+                  "sources": "Waardestroom Vrijwilligersreis; Probleemanalyse",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-u39y1se0g",
+          "name": "9. Sportaccommodatie en faciliteiten duurzaam beschikbaar houden",
+          "owner": "",
+          "description": "SV Hillegom beschikt duurzaam over veilige, toegankelijke en passende fysieke voorzieningen voor sport, ontmoeting en verenigingsactiviteiten.",
+          "capabilities": [],
+          "category": "Ondersteunend",
+          "groups": [
+            {
+              "id": "g-el44hmlfr",
+              "name": "9.1 Sportvoorzieningen beschikbaar en bruikbaar houden",
+              "owner": "",
+              "description": "Velden, sporthallen, kleedkamers, kantine, opslagruimten, installaties en overige voorzieningen zijn veilig, toegankelijk, bruikbaar en betrouwbaar beschikbaar.",
+              "capabilities": [
+                {
+                  "id": "c-qb17k6tei",
+                  "name": "9.1.1 Velden, ruimtes en voorzieningen beschikbaar stellen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Sporters en betrokkenen beschikken op geplande momenten over passende sport- en verenigingsruimten.",
+                  "notes": "Vormt de fysieke basis voor trainingen, wedstrijden, ontmoeting en organisatie.",
+                  "boundary": "Sportplanning valt onder 4.3; het gaat hier om de bruikbaarheid van de voorziening.",
+                  "sources": "Waardestroom Wedstrijddag; Probleemanalyse",
+                  "type": ""
+                },
+                {
+                  "id": "c-vecjc79sl",
+                  "name": "9.1.2 Onderhoud en storingsherstel organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Gebouwen, velden, installaties en voorzieningen worden onderhouden en storingen worden passend opgepakt.",
+                  "notes": "Houdt de accommodatie veilig, bruikbaar en betrouwbaar.",
+                  "boundary": "Voorkomen dat regulier beheer, onderhoud, renovatie en strategische accommodatiekeuzes door elkaar lopen: Renovatie en langetermijnontwikkeling vallen onder 9.2.",
+                  "sources": "Probleemanalyse; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-ipg59bsti",
+                  "name": "9.1.3 Faciliteiten veilig en toegankelijk houden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De fysieke omgeving is voor gebruikers veilig, toegankelijk en geschikt voor het beoogde gebruik.",
+                  "notes": "Beschermt deelnemers en ondersteunt inclusieve deelname.",
+                  "boundary": "Sociale veiligheid valt onder 7.2; dit betreft fysieke veiligheid en toegankelijkheid.",
+                  "sources": "Statuut normen en waarden; Probleemanalyse",
+                  "type": ""
+                },
+                {
+                  "id": "c-h2pa0lixx",
+                  "name": "9.1.4 Opslag- en ondersteunende ruimten beheren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Ballenhokken, materiaalruimten en andere opslagruimten zijn veilig, toegankelijk en bruikbaar voor dagelijkse verenigingsactiviteiten.",
+                  "notes": "Ondersteunt dagelijks gebruik van sportmaterialen en verenigingsmiddelen.",
+                  "boundary": "Ballen, kleding en andere roerende materialen zelf vallen onder 2.2.3.",
+                  "sources": "Waardestroom Wedstrijddag; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-mrlgk7w1g",
+              "name": "9.2 Accommodatie toekomstbestendig ontwikkelen",
+              "owner": "",
+              "description": "De accommodatie ontwikkelt mee met veranderende behoeften, capaciteit, duurzaamheid, toegankelijkheid en financiële mogelijkheden van de vereniging.",
+              "capabilities": [
+                {
+                  "id": "c-2ae5ha5uq",
+                  "name": "9.2.1 Capaciteit en toekomstige behoeften bepalen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging brengt toekomstige behoefte aan ruimte, velden en voorzieningen in beeld.",
+                  "notes": "Ondersteunt tijdige keuzes over groei, krimp en veranderende sportbehoeften.",
+                  "boundary": "Planning van de actuele bezetting valt onder 4.3 en 9.1.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Probleemanalyse",
+                  "type": ""
+                },
+                {
+                  "id": "c-b595oxyu7",
+                  "name": "9.2.2 Accommodatie verduurzamen en verbeteren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging ontwikkelt voorzieningen met aandacht voor duurzaamheid, kwaliteit, toegankelijkheid en beheersbaarheid.",
+                  "notes": "Vergroot toekomstwaarde en beperkt risico’s en kosten op langere termijn.",
+                  "boundary": "Dagelijks onderhoud valt onder 9.1.2.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-ietvzlr5p",
+                  "name": "9.2.3 Externe accommodatieafspraken en investeringen organiseren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "De vereniging organiseert duurzame afspraken en besluitvorming over accommodatie met relevante eigenaren, beheerders en financiers.",
+                  "notes": "Nodig wanneer de vereniging afhankelijk is van gemeente, verhuurders, exploitanten of andere partners.",
+                  "boundary": "Bestuurlijke mandaten vallen onder 1.2; financiële draagkracht onder 2.1.",
+                  "sources": "Strategisch beleidsplan SV Hillegom; Capabilitymethodiek",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        },
+        {
+          "id": "g-6wfsetn9a",
+          "name": "10 Informatievoorziening en digitalisering mogelijk maken",
+          "owner": "",
+          "description": "SV Hillegom zet digitale informatie, voorzieningen en werkwijzen doelgericht, veilig en samenhangend in, zodat leden, vrijwilligers en bestuur effectief kunnen samenwerken, communiceren en verenigingsactiviteiten kunnen organiseren.",
+          "capabilities": [],
+          "category": "Ondersteunend",
+          "groups": [
+            {
+              "id": "g-9f4tc3w6k",
+              "name": "10.1 Digitale samenwerking en communicatie faciliteren",
+              "owner": "",
+              "description": "SV Hillegom faciliteert digitale samenwerking en communicatie, zodat leden, vrijwilligers, sporters, ouders en bestuur tijdig informatie kunnen delen, vinden en gebruiken voor verenigingsactiviteiten.",
+              "capabilities": [
+                {
+                  "id": "c-oxdjzt3jp",
+                  "name": "10.1.1 Digitale samenwerkingsvoorzieningen beschikbaar stellen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Vrijwilligers, bestuur en andere bevoegde betrokkenen beschikken over passende digitale voorzieningen om samen te werken, documenten te delen en clubgerelateerde correspondentie te bewaren.",
+                  "notes": "Ondersteunt ledenbeheer, sportorganisatie, vrijwilligerswerk, bestuurlijke samenwerking en de bereikbaarheid van de vereniging. Vermindert administratieve druk en maakt communicatie sneller, consistenter en toegankelijker.",
+                  "boundary": "De gekozen kanalen, applicaties, website, e-mail, sociale media en planningstools zijn middelen binnen deze capability. Het inhoudelijke resultaat blijft bij de primaire capability: ledencommunicatie en lidondersteuning horen bij 3.2, sportorganisatie bij 4.3, vrijwilligersinzet bij 8 en bestuurlijke besluitvorming bij 1.2.",
+                  "sources": "Digitale Werkplek & Accountbeheer; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-13pic5jb9",
+                  "name": "10.1.2 Digitale communicatie en bereikbaarheid ondersteunen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Leden, vrijwilligers, sporters, ouders en andere betrokkenen kunnen via passende digitale kanalen tijdig informatie ontvangen en contact onderhouden met de vereniging.",
+                  "notes": "",
+                  "boundary": "",
+                  "sources": "",
+                  "type": ""
+                },
+                {
+                  "id": "c-390n29df4",
+                  "name": "10.1.3 Digitaal samenwerken en communiceren verenigingbreed inrichten",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "SV Hillegom maakt duidelijke en werkbare afspraken over digitale samenwerkingsruimten, clubaccounts, communicatiekanalen en verantwoordelijk gebruik, zodat relevante informatie vindbaar blijft en niet afhankelijk is van privéaccounts of individuele personen",
+                  "notes": "",
+                  "boundary": "",
+                  "sources": "",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-gjkcmhuy1",
+              "name": "10.2 Verenigingsinformatie en gegevens betrouwbaar beheren",
+              "owner": "",
+              "description": "SV Hillegom beheert verenigingsinformatie en gegevens betrouwbaar, actueel en toegankelijk, zodat bevoegde betrokkenen kunnen beschikken over informatie die nodig is voor goede dienstverlening, sturing en verantwoording.",
+              "capabilities": [
+                {
+                  "id": "c-qt8tn7cir",
+                  "name": "10.2.1 Verenigingsinformatie en gegevens gestructureerd beheren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Verenigingsinformatie en gegevens zijn eenduidig vastgelegd, actueel gehouden en bruikbaar voor bevoegde betrokkenen.",
+                  "notes": "Ondersteunt betrouwbare ledengegevens, financiële informatie, sportorganisatie en bestuurlijke informatievoorziening. Hierdoor kunnen betrokkenen werken met consistente gegevens en kunnen signalen, ontwikkelingen en afspraken beter worden opgevolgd.",
+                  "boundary": "Ledenadministratie en het onderhouden van de ledenrelatie horen inhoudelijk bij 3.3. Financiële administratie en rapportage horen bij 2.1.4. Deze capability richt zich op de digitale inrichting, betrouwbaarheid, toegankelijkheid en samenhang van de informatievoorziening die deze capabilities ondersteunt.",
+                  "sources": "Digitale communicatie; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-2jqg66jvo",
+                  "name": "10.2.2 Toegang tot verenigingsinformatie passend beheren",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Betrokkenen krijgen toegang tot de informatie die zij voor hun rol nodig hebben, passend bij hun bevoegdheden en verantwoordelijkheden.",
+                  "notes": "",
+                  "boundary": "",
+                  "sources": "",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            },
+            {
+              "id": "g-trkjaz48x",
+              "name": "10.3 Digitale veiligheid en continuïteit waarborgen",
+              "owner": "",
+              "description": "SV Hillegom waarborgt dat digitale voorzieningen en gegevens voldoende veilig, beheersbaar en beschikbaar zijn, zodat de vereniging haar activiteiten betrouwbaar kan blijven uitvoeren.",
+              "capabilities": [
+                {
+                  "id": "c-ziihdje16",
+                  "name": "10.3.1 Digitale toegang en gebruik beschermen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Digitale accounts, toegangsmiddelen en gebruiksafspraken beschermen gegevens en voorzieningen tegen onbevoegde toegang en onzorgvuldig gebruik.",
+                  "notes": "Beperkt risico’s rond ongewenste toegang, gegevensverlies, uitval en onzorgvuldig gebruik van digitale middelen. Deze capability beschermt de digitale randvoorwaarden voor leden, vrijwilligers, bestuur en sportorganisatie.",
+                  "boundary": "Technisch beheer, accountbeheer, back-ups, beveiligingsmaatregelen en herstelacties zijn activiteiten of instrumenten binnen deze capability. Het gaat niet om de inhoudelijke verwerking van leden-, financiële of sportgegevens, maar om de veiligheid, beschikbaarheid en continuïteit van de digitale voorzieningen waarmee die gegevens worden gebruikt.",
+                  "sources": "Digitale Werkplek & Accountbeheer; Capabilitymethodiek",
+                  "type": ""
+                },
+                {
+                  "id": "c-34lp18d1t",
+                  "name": "10.3.2 Digitale gegevens en voorzieningen herstelbaar houden",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Digitale gegevens en voorzieningen kunnen na verlies, verstoring of uitval tijdig worden hersteld, zodat de vereniging haar activiteiten kan voortzetten.",
+                  "notes": "",
+                  "boundary": "",
+                  "sources": "",
+                  "type": ""
+                },
+                {
+                  "id": "c-jq1irlzsw",
+                  "name": "10.3.3 Digitale risico’s en verstoringen beheersen",
+                  "maturity": 0,
+                  "owner": "",
+                  "description": "Digitale risico’s, meldingen en verstoringen worden tijdig herkend, opgevolgd en benut om de digitale weerbaarheid van de vereniging te verbeteren.",
+                  "notes": "",
+                  "boundary": "",
+                  "sources": "",
+                  "type": ""
+                }
+              ],
+              "type": "",
+              "groups": []
+            }
+          ],
+          "type": ""
+        }
+      ],
+      "type": ""
+    }
+  ]
+}

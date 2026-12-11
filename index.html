@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Interactief capability-model voor enterprise-architectuur." />
+<title>Capability Model</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23003b7a'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia' font-size='10' fill='%23ffffff'%3ESVH%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --ink: #002855;
+    --muted: #475569;
+    --line: #d6e0ed;
+    --card: #ffffff;
+    --accent: #003b7a;
+    --accent-ink: #002855;
+    --danger: #9d2c2c;
+    --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
+    --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f7fb 340px, #e8f1fb 100%);
+    min-height: 100vh;
+  }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .skip {
+    position: absolute; left: -999px; top: 8px;
+    background: white; padding: 8px 12px; border-radius: 8px; z-index: 50;
+  }
+  .skip:focus { left: 8px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 15;
+    backdrop-filter: blur(14px);
+    background: rgba(244, 247, 251, 0.94);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner, .workspace { max-width: 1440px; margin: 0 auto; }
+  .topbar-inner {
+    display: flex; justify-content: space-between; gap: 18px;
+    align-items: center; padding: 12px 22px; flex-wrap: wrap;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; min-width: 220px; }
+  .mark {
+    width: 42px; height: 42px; border-radius: 13px; flex: none;
+    background: #003b7a; color: #ffffff;
+    display: grid; place-items: center;
+    font-family: var(--serif); font-weight: 650; letter-spacing: 0.02em;
+  }
+  .brand input {
+    display: block; width: 280px; max-width: 46vw;
+    border: 0; background: transparent; padding: 0 0 1px;
+  }
+  #org-name { font-family: var(--serif); font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  #model-name { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  body.is-editing .brand input { border-bottom: 1px solid var(--line); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .btn {
+    border: 1px solid var(--line); background: white; border-radius: 999px;
+    padding: 8px 12px; font-weight: 600; font-size: 13px; line-height: 1.1;
+  }
+  .btn:hover { border-color: #a9bdd5; }
+  .btn.primary { background: var(--accent); color: white; border-color: transparent; }
+  .btn.primary:hover { background: #002f62; }
+  .btn.danger { color: var(--danger); background: #fff; }
+  .btn[aria-pressed="true"] { background: #003b7a; color: white; border-color: transparent; }
+  .btn:focus-visible, .cap:focus-visible, .nav-btn:focus-visible, .head-btn:focus-visible, .group-btn:focus-visible, .level1-title:focus-visible, .level2-title:focus-visible, .level3-item:focus-visible, .text-action:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .workspace {
+    display: block; max-width: 1280px; margin: 0 auto; padding: 24px 22px 56px;
+  }
+  @media (min-width: 1024px) {
+    .topbar-inner { padding-right: 456px; }
+    .workspace { padding-right: 456px; }
+  }
+  #intro, .banner { display: none; }
+  body.is-editing #intro, body.is-editing .banner { display: flex; }
+  body.is-editing #intro { display: block; }
+  .main { max-width: 1280px; min-width: 0; margin: 0 auto; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .search {
+    display: flex; align-items: center; gap: 8px; background: white;
+    border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px;
+    min-width: min(340px, 100%); flex: 1;
+  }
+  .search input { border: 0; outline: 0; width: 100%; background: transparent; }
+  #status { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .banner[hidden] { display: none !important; }
+  .banner {
+    display: flex; gap: 12px; justify-content: space-between; align-items: flex-start;
+    background: #e8f1fb; border: 1px solid #b6cbe3; color: var(--accent-ink);
+    padding: 12px 14px; border-radius: 14px; margin-bottom: 12px;
+  }
+  .banner p { margin: 0; }
+  #intro {
+    width: 100%; border: 1px solid transparent; background: transparent;
+    resize: vertical; color: var(--muted); padding: 0 2px 12px; min-height: 48px;
+  }
+  body.is-editing #intro {
+    background: white; border-color: var(--line); border-radius: 12px; padding: 10px 12px; color: var(--ink);
+  }
+  .board { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+  .layer { min-width: 0; border-top: 1px solid var(--line); padding-top: 12px; }
+  .layer:first-child { border-top: 0; padding-top: 0; }
+  .layer-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; padding: 7px 10px; background: rgba(255, 253, 249, 0.62); border-left: 3px solid var(--accent); }
+  .layer-head h2 { margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 650; }
+  .layer-head small { color: var(--muted); font-size: 12px; }
+  .layer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+  .layer { --layer-accent: #003b7a; --layer-head-bg: #003b7a; --layer-ink: #ffffff; --layer-wash: #e8f1fb; }
+  .layer-head { background: var(--layer-head-bg); border-left-color: var(--layer-accent); border-radius: 0 8px 8px 0; color: var(--layer-ink); }
+  .layer-head h2 { color: inherit; }
+  .layer-head small { color: inherit; }
+  .level1-card {
+    min-width: 0; height: 112px; overflow: hidden; background: #fff;
+    border: 3px solid #003b7a;
+    border-radius: 10px; padding: 12px; box-shadow: 0 3px 10px rgba(23, 32, 51, 0.06);
+  }
+  .level1-card.is-expanded { grid-column: 1 / -1; height: auto; min-height: 112px; overflow: visible; }
+  .level1-card { scroll-margin-top: 84px; }
+  .level1-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 100%; }
+  .level1-title, .level2-title { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; color: inherit; font-weight: 600; }
+  .level1-title { color: #002855; background: #eef4fb; border-radius: 6px; padding: 8px 10px; font-family: var(--serif); font-size: 18px; }
+  .level1-title:hover, .level2-title:hover { color: var(--accent); }
+  .level-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 10px; }
+  .text-action { border: 0; background: transparent; padding: 6px 0; color: var(--accent-ink); font-size: 13px; font-weight: 600; text-align: left; }
+  .text-action:hover { text-decoration: underline; }
+  .level2-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .level2-block {
+    min-width: 0; height: 88px; overflow: hidden; padding: 10px 12px;
+    background: #f0f6fc; border: 1.5px solid #60a5fa; border-radius: 8px; color: #002855;
+  }
+  .level2-block.is-expanded { grid-column: 1 / -1; height: auto; min-height: 88px; overflow: visible; }
+  .level2-head { display: flex; align-items: center; gap: 12px; }
+  .level2-title { color: #002855; font-size: 15px; }
+  .level-description { margin: 6px 0 0; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+  .level3-list { display: grid; gap: 5px; margin-top: 9px; }
+  .level3-item { width: 100%; border: 1px solid #bfdbfe; border-left: 2px solid #2563eb; border-radius: 6px; background: #ffffff; color: #002855; padding: 8px 10px; text-align: left; font-size: 13px; }
+  .level3-item:hover, .level3-item.is-selected { background: #eef4fb; }
+  .level3-description { margin: 3px 0 3px 10px; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+  .edit-domain { display: flex; justify-content: space-between; align-items: center; gap: 10px; grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+  .domain { 
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(48, 36, 16, 0.05); overflow: hidden;
+  }
+  .domain-h { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 16px 16px 14px; align-items: stretch; }
+  .wash { position: absolute; inset: 0; opacity: 0.14; pointer-events: none; }
+  .head-btn, .group-btn {
+    position: relative; border: 0; background: transparent; text-align: left; padding: 0; color: inherit;
+  }
+  .kicker { display: block; margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 650; }
+  .domain-title { display: block; margin: 2px 0 0; font-family: var(--serif); font-size: 28px; font-weight: 650; letter-spacing: -0.03em; }
+  .group-title { display: block; margin: 0; font-size: 15px; font-weight: 650; }
+  .domain-meta { position: relative; text-align: right; color: var(--muted); font-size: 13px; min-width: 180px; }
+  .domain-meta strong { display: block; color: var(--ink); font-size: 18px; font-family: var(--serif); }
+  .meter { display: block; margin-top: 8px; height: 6px; border-radius: 99px; background: rgba(28, 25, 20, 0.08); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--m, var(--accent)); }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; padding: 0 12px 12px; }
+  .group { background: #f1f5f9; border-radius: 14px; padding: 10px; min-width: 0; }
+  .group.subgroup { background: transparent; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 0 0; }
+  .group-btn { width: 100%; padding: 2px 4px 8px; }
+  .group-btn small, .cap .owner { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .caps { display: flex; flex-direction: column; gap: 6px; }
+  .cap {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center;
+    width: 100%; text-align: left; border: 0; border-left: 2px solid #2563eb;
+    background: #ffffff; border-radius: 10px; padding: 8px 10px; min-height: 46px;
+  }
+  .cap:hover { filter: saturate(1.05) brightness(0.99); }
+  .cap.is-selected, .head-btn.is-selected, .group-btn.is-selected { box-shadow: inset 0 0 0 2px var(--ink); }
+  .cap .score {
+    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: #eef4fb; color: #002855; font-weight: 650; font-size: 13px;
+  }
+  .cap .name { font-weight: 600; font-size: 14px; }
+  mark { background: #dbeafe; color: #002855; border-radius: 3px; padding: 0 1px; }
+  .add {
+    margin-top: 8px; width: 100%; border: 1px dashed #a9bdd5; background: transparent;
+    color: var(--muted); border-radius: 10px; padding: 8px; font-weight: 600; font-size: 13px;
+  }
+  .add.domain-add { margin-top: 0; padding: 14px; background: transparent; }
+  body:not(.is-editing) .edit-only { display: none !important; }
+  .empty {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 16px;
+    padding: 28px; color: var(--muted); text-align: center;
+  }
+  #panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+    background: #fff; border-left: 1px solid var(--line); z-index: 30;
+    display: flex; flex-direction: column;
+    box-shadow: -20px 0 60px rgba(40, 30, 10, 0.12);
+  }
+  #panel[hidden] { display: none !important; }
+  .panel-h {
+    display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;
+    padding: 16px 16px 12px; border-bottom: 1px solid var(--line);
+  }
+  .panel-h p { margin: 0; }
+  #panel-kicker { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 650; color: var(--accent); }
+  #panel-crumb { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .icon-btn { border: 0; background: #e8f1fb; color: #003b7a; width: 36px; height: 36px; border-radius: 10px; font-size: 20px; line-height: 1; }
+  .panel-b { overflow: auto; padding: 16px 18px 28px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
+  .field > span { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .field input, .field textarea, .field select, .modal input[type="text"], .modal input[type="password"], .modal select {
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: white; width: 100%;
+  }
+  .field textarea { min-height: 120px; resize: vertical; }
+  body:not(.is-editing) .field input,
+  body:not(.is-editing) .field textarea { border-color: transparent; background: #f1f5f9; }
+  .seg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .seg button {
+    border: 1px solid var(--line); background: white; border-radius: 10px; padding: 6px 2px; font-weight: 650;
+  }
+  .seg button small { display: block; font-weight: 500; color: var(--muted); font-size: 10px; }
+  .seg button.is-on { background: var(--ink); color: white; border-color: var(--ink); }
+  .seg button.is-on small { color: rgba(255,255,255,.75); }
+  .seg button:disabled { opacity: 1; }
+  .computed { background: #f1f5f9; border-radius: 12px; padding: 10px 12px; color: var(--muted); font-size: 13px; }
+  .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .modal[hidden] { display: none !important; }
+  .modal {
+    position: fixed; inset: 0; z-index: 40; background: rgba(28, 25, 20, 0.35);
+    display: grid; place-items: center; padding: 18px;
+  }
+  .dialog {
+    width: min(680px, 100%); max-height: min(88vh, 860px); overflow: auto;
+    background: #ffffff; border-radius: 18px; padding: 18px; box-shadow: 0 24px 80px rgba(0, 40, 85, .16);
+  }
+  .dialog h2 { font-family: var(--serif); margin: 0 0 6px; font-size: 28px; letter-spacing: -0.03em; }
+  .dialog .lead { margin: 0 0 14px; color: var(--muted); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice { display: flex; gap: 14px; margin: 8px 0 12px; font-size: 14px; }
+  .drop {
+    border: 1.5px dashed #b6cbe3; border-radius: 14px; padding: 18px; text-align: center; background: #f4f7fb;
+  }
+  .drop.is-over { border-color: var(--accent); background: #e8f1fb; }
+  .map { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .map label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .preview { background: #f1f5f9; border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 13px; white-space: pre-wrap; }
+  .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .is-error { color: var(--danger); }
+  .is-ok { color: var(--accent-ink); }
+  #print-root { display: none; }
+  @media (max-width: 980px) {
+    .level2-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .domain-meta { text-align: left; min-width: 0; }
+    .row-2, .map { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .workspace { padding: 16px 14px 40px; }
+    .level2-list { grid-template-columns: minmax(0, 1fr); }
+    .level1-card.is-expanded { grid-column: auto; }
+    .level2-block.is-expanded { grid-column: auto; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: white; }
+    .app, #panel, .modal { display: none !important; }
+    #print-root { display: block !important; color: black; font-family: "Outfit", "Segoe UI", sans-serif; }
+    .sheet-domain { break-before: page; }
+    .sheet-domain:first-child { break-before: auto; }
+    .sheet-cap { break-inside: avoid; margin: 0 0 8px; }
+    .sheet-head h1 { font-family: Georgia, serif; font-size: 28px; margin: 0; }
+    .badge { border: 1px solid #bbb; border-radius: 99px; padding: 1px 8px; font-size: 12px; }
+    h2, h3 { break-after: avoid; }
+    h2 { font-family: Georgia, serif; margin: 18px 0 4px; }
+    h3 { margin: 12px 0 4px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#board">Naar de kaart</a>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">SVH</div>
+        <div>
+          <input id="org-name" aria-label="Organisatie" readonly />
+          <input id="model-name" aria-label="Naam van het model" readonly />
+        </div>
+      </div>
+      <div class="tools">
+        <button class="btn" id="edit-toggle" type="button" aria-pressed="false" data-action="toggle-edit">Bewerken</button>
+        <button class="btn" type="button" data-action="export-json">JSON exporteren</button>
+        <button class="btn" type="button" data-action="import-json">JSON importeren</button>
+        <button class="btn" type="button" data-action="open-excel">Excel inlezen</button>
+        <button class="btn" type="button" data-action="print">Afdrukken / PDF</button>
+        <button class="btn" type="button" data-action="open-github">GitHub</button>
+        <button class="btn edit-only" type="button" data-action="reset-sample">Voorbeeld herstellen</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <main class="main">
+      <div class="toolbar">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Zoek capability, eigenaar of tekst" autocomplete="off" />
+        </label>
+        <div id="status" role="status"></div>
+      </div>
+      <div class="banner" id="banner">
+        <p>Dit is voorbeelddata van SV Hillegom, zodat je het model meteen kunt testen. Bewerken slaat automatisch op in deze browser. Op een andere computer laad of schrijf je het model via GitHub, of via JSON-export.</p>
+        <button class="btn" type="button" data-action="dismiss-banner">Sluiten</button>
+      </div>
+      <textarea id="intro" rows="2" readonly aria-label="Toelichting bij het model"></textarea>
+      <div id="board" class="board"></div>
+    </main>
+  </div>
+</div>
+
+<aside id="panel" hidden aria-labelledby="panel-kicker">
+  <div class="panel-h">
+    <div>
+      <p id="panel-kicker"></p>
+      <p id="panel-crumb"></p>
+    </div>
+    <button class="icon-btn" type="button" data-action="close-panel" aria-label="Paneel sluiten">×</button>
+  </div>
+  <div class="panel-b" id="panel-body"></div>
+</aside>
+
+<div class="modal" id="modal-excel" hidden>
+  <div class="dialog" role="dialog" aria-labelledby="excel-title">
+    <h2 id="excel-title">Excel of CSV inlezen</h2>
+    <p class="lead">Elke rij is een Level 3-capability. Lege cellen voor Domein, Level 1 en Level 2 erven hun waarde en beschrijving van de rij erboven. CSV werkt zonder internet. Voor .xlsx wordt eenmalig SheetJS geladen.</p>
+    <div class="choice">
+      <label><input type="radio" name="excel-mode" value="replace" checked /> Huidig model vervangen</label>
+      <label><input type="radio" name="excel-mode" value="merge" /> Aanvullen op naam</label>
+    </div>
+    <div class="drop" id="excel-drop">
+      <p>Sleep een bestand hierheen, of kies er een.</p>
+      <button class="btn" type="button" data-action="pick-excel">Bestand kiezen</button>
+      <button class="btn" type="button" data-action="template">CSV-sjabloon</button>
+      <input id="excel-file" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden />
+    </div>
+    <div id="excel-map" hidden></div>
+    <div id="excel-preview" class="preview" hidden></div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-action="close-modal" data-modal="modal-excel">Annuleren</button>
+      <button class="btn primary" type="button" id="excel-apply" data-action="apply-excel" disabled>Model vullen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-gh" hidden>
+  <div class="dialog" role="dialog" aria-labelledby="gh-title">
+    <h2 id="gh-title">Synchroniseren met GitHub</h2>
+    <p class="lead">Het modelbestand in <strong>fweijers/enterprise-capability-model</strong> is de gedeelde kopie. Laden vervangt de kaart in deze browser. Opslaan maakt een commit op de gekozen branch. Het token blijft alleen in deze browser en gaat niet mee in een JSON-export.</p>
+    <div class="row-2">
+      <label class="field"><span>Eigenaar</span><input id="gh-owner" data-gh="owner" type="text" autocomplete="off" /></label>
+      <label class="field"><span>Repository</span><input id="gh-repo" data-gh="repo" type="text" autocomplete="off" /></label>
+      <label class="field"><span>Branch</span><input id="gh-branch" data-gh="branch" type="text" autocomplete="off" /></label>
+      <label class="field"><span>Bestand</span><input id="gh-path" data-gh="path" type="text" autocomplete="off" /></label>
+    </div>
+    <label class="field"><span>Personal access token</span>
+      <input id="gh-token" data-gh="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_… of classic token" />
+    </label>
+    <p class="hint">Fine-grained token: alleen deze repository, met Contents op lezen en schrijven. Zonder token kun je een publiek bestand wel laden, maar niet opslaan. Aanmaken: github.com/settings/personal-access-tokens</p>
+    <label class="choice"><input id="gh-auto" data-gh="autoLoad" type="checkbox" /> Bij openen automatisch van GitHub laden</label>
+    <p id="gh-result" class="hint"></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-action="toggle-token">Token tonen</button>
+      <button class="btn" type="button" data-action="close-modal" data-modal="modal-gh">Sluiten</button>
+      <button class="btn" type="button" data-action="github-load">Laden</button>
+      <button class="btn primary" type="button" data-action="github-save">Opslaan naar GitHub</button>
+    </div>
+  </div>
+</div>
+
+<input id="json-file" type="file" accept="application/json,.json" hidden />
+<div id="print-root"></div>
+
+<script id="app">
+const STORAGE_KEY = "ecm.model.v1";
+const GITHUB_KEY = "ecm.github.v1";
+const BANNER_KEY = "ecm.banner.dismissed";
+const PALETTE = ["#003b7a", "#005bb5", "#2c6aa0", "#2563eb", "#60a5fa", "#475569"];
+const MATURITY = [
+  { v: 0, short: "–", label: "Onbekend", bg: "#f1f5f9", fg: "#64748b" },
+  { v: 1, short: "1", label: "Ad hoc", bg: "#eef4fb", fg: "#1e3a8a" },
+  { v: 2, short: "2", label: "Herhaalbaar", bg: "#dbeafe", fg: "#1e40af" },
+  { v: 3, short: "3", label: "Gedefinieerd", bg: "#bfdbfe", fg: "#003b7a" },
+  { v: 4, short: "4", label: "Beheerst", bg: "#93c5fd", fg: "#003b7a" },
+  { v: 5, short: "5", label: "Optimaal", bg: "#60a5fa", fg: "#002855" }
+];
+const MAP_FIELDS = [
+  ["category", "Domein (laag)", ["domein", "laag", "categorie", "category"]],
+  ["domaindesc", "Beschrijving domein", ["beschrijving domein", "domeinomschrijving", "domain description"]],
+  ["l1desc", "Beschrijving level 1", ["beschrijving level 1", "level 1 description", "groepsomschrijving", "l1 description"]],
+  ["l2desc", "Beschrijving level 2", ["beschrijving level 2", "level 2 description", "subgroepsomschrijving", "l2 description"]],
+  ["l3desc", "Beschrijving level 3", ["beschrijving level 3", "level 3 description", "beschrijving", "omschrijving", "description"]],
+  ["l1owner", "Domeineigenaar", ["domeineigenaar", "domain owner", "l1 eigenaar"]],
+  ["l2owner", "Groepseigenaar", ["groepseigenaar", "group owner", "l2 eigenaar"]],
+  ["domain", "Organisatiedomein", ["organisatiedomein", "hoofddomein", "bedrijfsdomein", "domain"]],
+  ["l1", "Level 1", ["level 1", "level1", "l1", "groep", "group"]],
+  ["l2", "Level 2", ["level 2", "level2", "l2", "subdomein", "subgroep", "subgroup"]],
+  ["l3", "Level 3", ["level 3", "level3", "l3", "capability", "capaciteit", "vaardigheid", "naam"]],
+  ["owner", "Eigenaar", ["eigenaar", "owner"]],
+  ["maturity", "Volwassenheid", ["volwassenheid", "volwassenheidsscore", "maturity", "score", "niveau"]],
+  ["notes", "Toelichting", ["toelichting", "notities", "notes", "opmerking"]],
+  ["boundary", "Afbakening", ["afbakening", "scope", "boundary"]],
+  ["sources", "Bronnen", ["bronnen", "source", "sources"]]
+];
+const LAYER_ORDER = ["Besturend", "Primair", "Ondersteunend"];
+
+const C = (id, name, maturity, owner, description, notes = "") => ({ id, name, maturity, owner, description, notes });
+const G = (id, name, owner, description, capabilities) => ({ id, name, owner, description, capabilities });
+const D = (id, name, color, owner, description, groups) => ({ id, name, color, owner, description, groups });
+
+function createSample() {
+  const sample = {
+    meta: {
+      schema: 1,
+      name: "Capability Model",
+      organization: "SV Hillegom",
+      description: "Capability-model van SV Hillegom. De kaart laat zien hoe de club waarde levert: van leden en voetbal tot vrijwilligers, accommodatie, financiën en clubbesturing.",
+      updatedAt: ""
+    },
+    domains: [
+      D("d-strategie", "Strategie & besturing", "#003b7a", "Directie", "Koers, prioriteiten en de kaders waarmee de groep wordt bestuurd.", [
+        G("g-sturing", "Ondernemingssturing", "Directie", "Van meerjarenkoers naar keuzes die vestigingen kunnen uitvoeren.", [
+          C("c-strategie", "Strategieformulering", 4, "Directie", "Meerjarenkoers, marktkeuzes en investeringskaders vastleggen en elk jaar herijken aan de hand van resultaat en marktsignalen."),
+          C("c-portfolio", "Portfoliosturing", 3, "Manager PMO", "Projecten en verbeterinitiatieven prioriteren op waarde, risico en beschikbare capaciteit van monteurs en staff."),
+          C("c-prestatie", "Prestatiesturing", 3, "Controller", "KPI's van directie tot vestiging definiëren, maandelijks volgen en bespreken in het operationeel overleg.")
+        ]),
+        G("g-architectuur", "Architectuur & beleid", "Enterprise-architect", "Eén samenhangend beeld van organisatie, informatie en sturing.", [
+          C("c-ea", "Enterprise-architectuur", 2, "Enterprise-architect", "Domeinen, capabilities en doelarchitectuur onderhouden als stuurinstrument voor investeringen en veranderinitiatieven.", "Het model wordt nog vooral door de architect gebruikt en is beperkt verankerd in de portfoliokeuze."),
+          C("c-beleid", "Beleidsbeheer", 3, "Kwaliteitsmanager", "Beleid vastleggen, publiceren op het intranet en periodiek laten toetsen op actualiteit en naleving.")
+        ])
+      ]),
+      D("d-markt", "Markt & klant", "#005bb5", "Commercieel directeur", "Hoe SV Hillegom de omgeving begrijpt, relaties onderhoudt en leden aantrekt.", [
+        G("g-markt", "Marktontwikkeling", "Marketingmanager", "Inzicht in segmenten en een aanbod dat daarbij past.", [
+          C("c-inzicht", "Markt- en klantinzicht", 3, "Marketingmanager", "Segmenten, tenderkansen en terugkerende klantbehoeften volgen voor utiliteit, woningbouw en onderhoudscontracten."),
+          C("c-propositie", "Propositieontwikkeling", 4, "Commercieel directeur", "Diensten, opties en prijslogica beschrijven zodat offertes herkenbaar en vergelijkbaar zijn."),
+          C("c-partner", "Partnermanagement", 2, "Commercieel directeur", "Samenwerking met installatiepartners, onderaannemers en leveranciers van specifieke techniek selecteren en onderhouden.")
+        ]),
+        G("g-relatie", "Klantrelaties", "Manager accounts", "Bestaande opdrachtgevers houden en contracten nakomen.", [
+          C("c-account", "Accountbeheer", 4, "Accountmanagers", "Vaste opdrachtgevers beheren met een accountdoel, contactritme en overzicht van lopend werk en contracten."),
+          C("c-contract", "Contractbeheer", 3, "Contractbeheerder", "Onderhoudscontracten, SLA-afspraken en indexaties vastleggen en tijdig verlengen of opzeggen."),
+          C("c-tevreden", "Klanttevredenheid", 3, "Manager accounts", "Na oplevering en bij storingen gericht terugvragen hoe het werk is ervaren en klachten opvolgen.")
+        ]),
+        G("g-commercie", "Commercie", "Manager verkoop", "Van eerste contact tot een geaccepteerde en haalbare order.", [
+          C("c-lead", "Lead- en kansbeheer", 2, "Manager verkoop", "Aanvragen en tenders registreren, opvolgen en beoordelen op kans en aansluiting bij de strategie.", "Registratie zit deels in mailboxen en deels in CRM."),
+          C("c-offerte", "Offertetraject", 4, "Calculatoren", "Aanvragen calculeren, technisch toetsen en een onderbouwde offerte uitbrengen binnen de afgesproken doorlooptijd."),
+          C("c-order", "Orderacceptatie", 3, "Manager verkoop", "Toetsen of een gewonnen opdracht past bij capaciteit, marge, veiligheid en contractvoorwaarden voordat het werk start.")
+        ])
+      ]),
+      D("d-dienst", "Dienstverlening", "#3b82f6", "Operationeel directeur", "Het organiseren en uitvoeren van voetbal, activiteiten en dienstverlening.", [
+        G("g-ontwerp", "Ontwerp van diensten", "Manager service", "Wat SV Hillegom organiseert, en onder welke voorwaarden.", [
+          C("c-catalogus", "Dienstcatalogus", 3, "Manager service", "Standaarddiensten voor installatie, projecten en onderhoud beschrijven inclusief uitsluitingen en opties."),
+          C("c-sla", "SLA- en serviceniveaus", 2, "Manager service", "Responstijden, onderhoudsvensters en rapportageafspraken ontwerpen en koppelen aan contractvormen.")
+        ]),
+        G("g-realisatie", "Realisatie", "Hoofd uitvoering", "Werk voorbereiden, maken, onderhouden en opleveren.", [
+          C("c-werkvoorbereiding", "Werkvoorbereiding", 4, "Werkvoorbereiders", "Tekeningen, materiaal, vergunningen en planning gereedzetten zodat een ploeg zonder zoekwerk kan starten."),
+          C("c-montage", "Montage en installatie", 4, "Uitvoerders", "Installaties monteren volgens ontwerp, veiligheidsregels en de kwaliteitsmomenten van het project."),
+          C("c-service", "Service en onderhoud", 5, "Serviceleider", "Storingen en preventief onderhoud uitvoeren binnen de contractafspraken, met een sluitende werkorderadministratie.", "Kerncapability. Kennis van oudere installaties zit nog deels bij ervaren monteurs."),
+          C("c-oplevering", "Projectoplevering", 3, "Projectleiders", "Werk afronden met testdocumenten, revisie, instructie aan de klant en een financiële afsluiting.")
+        ])
+      ]),
+      D("d-keten", "Keten & middelen", "#475569", "Manager inkoop & logistiek", "Materialen, leveranciers en de middelen waarmee monteurs het werk doen.", [
+        G("g-inkoop", "Inkoop", "Inkoper", "De juiste leveranciers tegen beheersbare condities.", [
+          C("c-leverancier", "Leveranciersbeheer", 3, "Inkoper", "Preferred suppliers beoordelen op leverbetrouwbaarheid, prijs, veiligheid en alternatieven bij uitval."),
+          C("c-inkooporder", "Operationele inkoop", 4, "Inkoper", "Bestellingen vanuit werkvoorbereiding plaatsen, orderbevestigingen volgen en prijzen toetsen aan afspraken.")
+        ]),
+        G("g-logistiek", "Logistiek", "Magazijnbeheerder", "Materiaal op tijd op de bus of op de bouw.", [
+          C("c-voorraad", "Voorraadbeheer", 2, "Magazijnbeheerder", "Grijpvoorraad, projectvoorraad en minimale voorraad van kritische artikelen bijhouden.", "Verschillen tussen magazijn en busvoorraad worden handmatig rechtgetrokken."),
+          C("c-materiaal", "Materiaalplanning", 3, "Werkvoorbereiders", "Materiaalbehoefte per werkorder bepalen en afroepen zodat levertijd niet op het kritieke pad komt.")
+        ]),
+        G("g-assets", "Bedrijfsmiddelen", "Facilitair coördinator", "Bussen, gereedschap en meetmiddelen inzetbaar houden.", [
+          C("c-wagenpark", "Wagenparkbeheer", 3, "Facilitair coördinator", "Servicebussen toewijzen, onderhouden en keuren, inclusief inrichting voor materiaal en veiligheid."),
+          C("c-gereedschap", "Gereedschap en meetmiddelen", 2, "Facilitair coördinator", "Gereedschap registreren en meetmiddelen tijdig laten kalibreren.")
+        ])
+      ]),
+      D("d-mens", "Mens & organisatie", "#0b4da2", "HR-manager", "De mensen vinden, ontwikkelen en inzetten die het werk mogelijk maken.", [
+        G("g-instroom", "Instroom", "HR-adviseur", "Nieuwe collega's aantrekken en laten landen.", [
+          C("c-werving", "Werving en selectie", 3, "HR-adviseur", "Monteurs, uitvoerders en staff werven via eigen netwerk, opleidingen en gerichte campagnes."),
+          C("c-onboarding", "Inwerken", 2, "HR-adviseur", "Nieuwe medewerkers langs veiligheid, systemen, sleutelprocessen en een vaste begeleider leiden.")
+        ]),
+        G("g-ontwikkeling", "Ontwikkeling", "HR-manager", "Vakmanschap en certificaten op peil houden.", [
+          C("c-opleiding", "Opleiding en certificering", 4, "HR-manager", "Verplichte certificaten, VCA en vakopleidingen plannen en de geldigheid bewaken."),
+          C("c-gesprek", "Gesprekscyclus", 3, "Leidinggevenden", "Jaarlijks resultaat, ontwikkeling en inzet bespreken en afspraken vastleggen.")
+        ]),
+        G("g-inzet", "Inzet", "Planbureau", "Beschikbare uren koppelen aan aangenomen werk.", [
+          C("c-capaciteit", "Capaciteitsplanning", 2, "Planbureau", "Bezetting per vestiging en discipline enkele weken vooruit plannen tegen de orderportefeuille.", "Elke vestiging werkt nog met een eigen spreadsheet."),
+          C("c-verzuim", "Verzuim en vitaliteit", 3, "HR-adviseur", "Verzuim registreren, opvolgen volgens de Wet verbetering poortwachter en preventie bespreken met leidinggevenden.")
+        ])
+      ]),
+      D("d-finance", "Finance & control", "#2c6aa0", "Financieel manager", "Een betrouwbaar beeld van resultaat, kas en projectmarge.", [
+        G("g-admin", "Administratie", "Hoofd administratie", "Dagelijkse financiële verwerking.", [
+          C("c-grootboek", "Grootboek en rapportage", 4, "Hoofd administratie", "Boeken, afsluiten en maandrapportages opleveren die directie en vestigingen kunnen gebruiken."),
+          C("c-dc", "Debiteuren en crediteuren", 4, "Administratie", "Facturen versturen, betalingen verwerken en achterstanden opvolgen."),
+          C("c-projectadmin", "Projectadministratie", 3, "Projectcontrollers", "Kosten, opbrengsten en onderhanden werk per project bijhouden tot de eindafrekening.")
+        ]),
+        G("g-pc", "Planning & analyse", "Controller", "Vooruitkijken en sturen op marge.", [
+          C("c-begroting", "Begroting", 3, "Controller", "Jaarbegroting opstellen met vestigingsmanagers en bewaken tegen de realisatie."),
+          C("c-forecast", "Forecasting", 2, "Controller", "Drie keer per jaar de verwachting van omzet, bezetting en resultaat bijstellen."),
+          C("c-marge", "Kostprijs en marge", 3, "Calculatoren", "Uurtarieven, materiaalopslagen en nacalculatie gebruiken om onrendabele patronen te zien.")
+        ])
+      ]),
+      D("d-it", "Informatie & technologie", "#003b7a", "IT-manager", "De systemen en gegevens waarmee de operatie dagelijks werkt.", [
+        G("g-apps", "Bedrijfsapplicaties", "Functioneel beheer", "ERP, CRM en de werkorderapplicatie bruikbaar houden.", [
+          C("c-erp", "ERP-beheer", 3, "Functioneel beheer", "Financiële en logistieke inrichting van het ERP beheren, autorisaties bijhouden en wijzigingen testen."),
+          C("c-crm", "CRM-beheer", 2, "Functioneel beheer", "Klant- en kansgegevens in het CRM bruikbaar houden voor verkoop en accountbeheer."),
+          C("c-werkorder", "Werkorderapplicatie", 4, "Functioneel beheer", "Werkorders, planning en mobiele afhandeling door monteurs ondersteunen, inclusief storingen buiten kantooruren.")
+        ]),
+        G("g-data", "Data & integratie", "IT-manager", "Eén betrouwbaar beeld over de systemen heen.", [
+          C("c-bi", "Rapportage en BI", 2, "Controller", "Standaardrapportages voor operatie, finance en commercie leveren vanuit brongegevens.", "Veel rapportages worden nog nagebouwd in spreadsheets."),
+          C("c-gegevens", "Gegevensbeheer", 2, "Functioneel beheer", "Afspraken over klant-, artikel- en projectgegevens: eigenaar, kwaliteit en bewaartermijn.")
+        ]),
+        G("g-platform", "Werkplek & platform", "IT-beheer", "Een veilige en bruikbare digitale werkplek.", [
+          C("c-werkplek", "Werkplekbeheer", 3, "IT-beheer", "Laptops, telefoons en de werkplek op de bus uitgeven, vervangen en ondersteunen."),
+          C("c-iam", "Identiteit en toegang", 3, "IT-beheer", "Accounts aanmaken en intrekken bij in- en uitdienst, met aparte rechten voor kantoor en uitvoering."),
+          C("c-ib", "Informatiebeveiliging", 2, "IT-manager", "Maatregelen voor toegang, back-up, bewustwording en leveranciersrisico uitvoeren en kunnen aantonen.", "Beleid is aanwezig. Aantoonbaarheid en oefenen blijven achter.")
+        ])
+      ]),
+      D("d-risico", "Risico & compliance", "#475569", "Kwaliteits- en veiligheidsmanager", "Veilig werken, certificering en de verplichtingen naar klant en wetgever.", [
+        G("g-compliance", "Compliance", "KAM-coördinator", "Aantoonbaar voldoen aan de normen die het werk vragen.", [
+          C("c-vca", "VCA en veiligheid", 4, "KAM-coördinator", "Veilig werken op locatie organiseren: LMRA, incidentmeldingen, PBM en werkplekinspecties."),
+          C("c-avg", "Privacy (AVG)", 3, "Privacycoördinator", "Persoonsgegevens van klanten en medewerkers doelgebonden verwerken en verzoeken van betrokkenen afhandelen."),
+          C("c-iso", "ISO-certificering", 3, "Kwaliteitsmanager", "Het managementsysteem voor kwaliteit en veiligheid onderhouden en audits opvolgen.")
+        ]),
+        G("g-risico", "Risicobeheer", "Kwaliteits- en veiligheidsmanager", "Wat de continuïteit van het werk kan raken, vooraf in beeld.", [
+          C("c-operationeelrisico", "Operationeel risicobeheer", 2, "KAM-coördinator", "Risico's in uitvoering, keten en personeel inventariseren en maatregelen koppelen aan de eigenaar."),
+          C("c-bcm", "Bedrijfscontinuïteit", 2, "IT-manager", "Uitval van systemen, magazijn of een vestiging voorbereiden met herstelafspraken en een oproeplijst."),
+          C("c-juridisch", "Juridische ondersteuning", 3, "Office manager", "Contracten, claims en vragen van opdrachtgevers laten toetsen en afspraken archiveren.")
+        ])
+      ])
+    ]
+  };
+  const categoryByDomain = {
+    "d-strategie": "Besturend",
+    "d-markt": "Primair",
+    "d-dienst": "Primair",
+    "d-keten": "Ondersteunend",
+    "d-mens": "Ondersteunend",
+    "d-finance": "Ondersteunend",
+    "d-it": "Ondersteunend",
+    "d-risico": "Besturend"
+  };
+  sample.domains.forEach((domain) => domain.groups.forEach((group) => {
+    group.category = categoryByDomain[domain.id] || "Overig";
+  }));
+  return sample;
+}
+
+let model = null;
+let ui = {
+  query: "", editing: false, selection: null,
+  expandedLevel1: new Set(), expandedLevel2: new Set(),
+  showLevel2Descriptions: new Set(), showLevel3Descriptions: new Set()
+};
+let excel = { headers: [], rows: [], map: {} };
+let statusTimer = 0;
+
+function uid(prefix) {
+  return prefix + "-" + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function normHeader(h) {
+  return String(h ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function normKey(s) {
+  return String(s ?? "").trim().toLocaleLowerCase("nl");
+}
+function clampMaturity(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) return 0;
+  return Math.max(0, Math.min(5, Math.round(x)));
+}
+function maturityOf(v) {
+  return MATURITY[clampMaturity(v)];
+}
+function allGroups(domains = model.domains) {
+  const list = [];
+  const visit = (groups) => groups.forEach((g) => {
+    list.push(g);
+    visit(g.groups || []);
+  });
+  domains.forEach((d) => visit(d.groups));
+  return list;
+}
+function allCaps(domains = model.domains) {
+  const list = [];
+  const visit = (groups) => groups.forEach((g) => {
+    list.push(...g.capabilities);
+    visit(g.groups || []);
+  });
+  domains.forEach((d) => visit(d.groups));
+  return list;
+}
+function formatAvg(list) {
+  const scored = list.filter((c) => Number(c.maturity) > 0);
+  if (!scored.length) return null;
+  return Math.round((scored.reduce((s, c) => s + Number(c.maturity), 0) / scored.length) * 10) / 10;
+}
+function nlNum(n) {
+  return n == null ? "–" : String(n).replace(".", ",");
+}
+function isModel(x) {
+  return !!x && typeof x === "object" && Array.isArray(x.domains) && x.domains.every((d) => d && typeof d.name === "string" && Array.isArray(d.groups));
+}
+function isYellowColor(value) {
+  let hex = String(value ?? "").replace(/^#/, "");
+  if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return false;
+  if (hex.length === 3) hex = [...hex].map((digit) => digit + digit).join("");
+  const [red, green, blue] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const delta = max - min;
+  if (delta < 0.06) return false;
+  let hue = max === red ? 60 * (((green - blue) / delta) % 6)
+    : max === green ? 60 * ((blue - red) / delta + 2)
+      : 60 * ((red - green) / delta + 4);
+  if (hue < 0) hue += 360;
+  return hue >= 40 && hue <= 70;
+}
+function normalize(m) {
+  m.meta = m.meta || {};
+  m.meta.schema = 1;
+  m.meta.name = m.meta.name || "Capability Model";
+  m.meta.organization = m.meta.organization === "Meridiaan Groep" ? "SV Hillegom" : (m.meta.organization || "Organisatie");
+  m.meta.description = (m.meta.description || "").replaceAll("Meridiaan Groep", "SV Hillegom").replaceAll("Meridiaan", "SV Hillegom");
+  m.meta.updatedAt = m.meta.updatedAt || "";
+  m.domains.forEach((d, i) => {
+    d.id = d.id || uid("d");
+    d.color = !d.color || isYellowColor(d.color) ? PALETTE[i % PALETTE.length] : d.color;
+    d.owner = d.owner || "";
+    d.description = d.description || "";
+    d.type = d.type || "";
+    d.groups = Array.isArray(d.groups) ? d.groups : [];
+    const normalizeGroups = (groups, depth = 1) => groups.forEach((g) => {
+      g.id = g.id || uid("g");
+      g.owner = g.owner || "";
+      g.description = g.description || "";
+      g.type = g.type || "";
+      g.capabilities = Array.isArray(g.capabilities) ? g.capabilities : [];
+      g.groups = Array.isArray(g.groups) ? g.groups : [];
+      g.capabilities.forEach((c) => {
+        c.id = c.id || uid("c");
+        c.owner = c.owner || "";
+        c.description = c.description || "";
+        c.notes = c.notes || "";
+        c.boundary = c.boundary || "";
+        c.sources = c.sources || "";
+        c.type = c.type || "";
+        c.maturity = clampMaturity(c.maturity);
+      });
+      if (depth === 1 && g.capabilities.length) {
+        g.groups.unshift(G(uid("g"), "Algemeen", "", "", g.capabilities));
+        g.capabilities = [];
+      }
+      normalizeGroups(g.groups, depth + 1);
+    });
+    normalizeGroups(d.groups);
+  });
+  return m;
+}
+function highlight(text, q) {
+  const value = String(text ?? "");
+  if (!q) return esc(value);
+  const i = value.toLocaleLowerCase("nl").indexOf(q.toLocaleLowerCase("nl"));
+  if (i < 0) return esc(value);
+  return esc(value.slice(0, i)) + "<mark>" + esc(value.slice(i, i + q.length)) + "</mark>" + esc(value.slice(i + q.length));
+}
+function blobText(text) {
+  return new Blob([text], { type: "application/json" });
+}
+function download(filename, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function fileSlug() {
+  return (model.meta.organization || "capability-model").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "capability-model";
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!isModel(data)) throw new Error("ongeldig");
+    const oldOrganization = data.meta && data.meta.organization;
+    const oldDomainColors = data.domains.map((d) => d.color);
+    const normalized = normalize(data);
+    const colorsChanged = normalized.domains.some((d, i) => d.color !== oldDomainColors[i]);
+    if (oldOrganization === "Meridiaan Groep" || colorsChanged) localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    return normalized;
+  } catch (err) {
+    flash("De lokale kopie was beschadigd. Voorbeelddata is geladen.");
+    return null;
+  }
+}
+function persist() {
+  model.meta.updatedAt = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(model));
+  const status = document.getElementById("status");
+  if (status && !statusTimer) status.textContent = statusText();
+}
+function statusText() {
+  if (!localStorage.getItem(STORAGE_KEY)) return "Voorbeelddata, nog niet opgeslagen in deze browser";
+  const when = model.meta.updatedAt ? new Date(model.meta.updatedAt).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" }) : "";
+  return "Opgeslagen in deze browser" + (when ? " · " + when : "");
+}
+function flash(message) {
+  const el = document.getElementById("status");
+  el.textContent = message;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => {
+    statusTimer = 0;
+    el.textContent = statusText();
+  }, 4200);
+}
+
+function defaultGithub() {
+  return { owner: "fweijers", repo: "enterprise-capability-model", branch: "main", path: "data/model.json", token: "", autoLoad: false };
+}
+function loadGithubSettings() {
+  try {
+    return Object.assign(defaultGithub(), JSON.parse(localStorage.getItem(GITHUB_KEY) || "{}"));
+  } catch (err) {
+    return defaultGithub();
+  }
+}
+function saveGithubSettings() {
+  const g = readGithubForm();
+  localStorage.setItem(GITHUB_KEY, JSON.stringify(g));
+  return g;
+}
+function readGithubForm() {
+  return {
+    owner: document.getElementById("gh-owner").value.trim(),
+    repo: document.getElementById("gh-repo").value.trim(),
+    branch: document.getElementById("gh-branch").value.trim() || "main",
+    path: document.getElementById("gh-path").value.trim() || "data/model.json",
+    token: document.getElementById("gh-token").value.trim(),
+    autoLoad: document.getElementById("gh-auto").checked
+  };
+}
+function fillGithubForm() {
+  const g = loadGithubSettings();
+  document.getElementById("gh-owner").value = g.owner;
+  document.getElementById("gh-repo").value = g.repo;
+  document.getElementById("gh-branch").value = g.branch;
+  document.getElementById("gh-path").value = g.path;
+  document.getElementById("gh-token").value = g.token;
+  document.getElementById("gh-auto").checked = !!g.autoLoad;
+}
+
+function locate(sel) {
+  if (!sel) return null;
+  for (let di = 0; di < model.domains.length; di++) {
+    const d = model.domains[di];
+    if (sel.level === "domain" && d.id === sel.id) return { level: "domain", item: d, list: model.domains, index: di, domain: d };
+    const visit = (groups, parent = null) => {
+      for (let gi = 0; gi < groups.length; gi++) {
+        const g = groups[gi];
+        const level = parent ? "subgroup" : "group";
+        if (sel.level === level && g.id === sel.id) return { level, item: g, list: groups, index: gi, domain: d, group: g, parentGroup: parent };
+        for (let ci = 0; ci < g.capabilities.length; ci++) {
+          const c = g.capabilities[ci];
+          if (sel.level === "capability" && c.id === sel.id) return { level: "capability", item: c, list: g.capabilities, index: ci, domain: d, group: g, parentGroup: parent };
+        }
+        const nested = visit(g.groups || [], g);
+        if (nested) return nested;
+      }
+      return null;
+    };
+    const found = visit(d.groups);
+    if (found) return found;
+  }
+  return null;
+}
+function queryMatch(parts) {
+  const q = ui.query.trim().toLocaleLowerCase("nl");
+  if (!q) return true;
+  return parts.some((p) => String(p ?? "").toLocaleLowerCase("nl").includes(q));
+}
+function capVisible(c, domainHit, groupHit) {
+  if (!ui.query.trim() || domainHit || groupHit) return true;
+  return queryMatch([c.name, c.owner, c.description, c.notes]);
+}
+function renderBoard() {
+  const q = ui.query.trim();
+  function visibleCaps(d, l1, l2) {
+    const domainHit = queryMatch([d.name, d.owner, d.description]);
+    const l1Hit = queryMatch([l1.name, l1.owner, l1.description, l1.category]);
+    const l2Hit = queryMatch([l2.name, l2.owner, l2.description]);
+    return l2.capabilities.filter((c) => capVisible(c, domainHit, domainHit || l1Hit || l2Hit));
+  }
+  function renderLevel2(d, l1, l2) {
+    const caps = visibleCaps(d, l1, l2);
+    const expanded = ui.expandedLevel2.has(l2.id);
+    const showDescriptions = ui.showLevel3Descriptions.has(l2.id);
+    if (!caps.length && !queryMatch([l2.name, l2.description]) && !ui.editing) return "";
+    const items = caps.map((c) => {
+      const selected = ui.selection && ui.selection.level === "capability" && ui.selection.id === c.id;
+      return `<div><button class="level3-item${selected ? " is-selected" : ""}" type="button" data-action="open" data-level="capability" data-id="${esc(c.id)}">${highlight(c.name, q)}</button>${showDescriptions && c.description ? `<p class="level3-description">${highlight(c.description, q)}</p>` : ""}</div>`;
+    }).join("");
+    return `<section class="level2-block${expanded ? " is-expanded" : ""}">
+      <div class="level2-head"><button class="level2-title" type="button" data-action="expand-level2" data-id="${esc(l2.id)}" aria-expanded="${expanded}">${highlight(l2.name, q)}</button></div>
+      ${ui.showLevel2Descriptions.has(l1.id) && l2.description ? `<p class="level-description">${highlight(l2.description, q)}</p>` : ""}
+      ${expanded ? `<div class="level-actions">
+        <button class="text-action" type="button" data-action="toggle-level3-descriptions" data-id="${esc(l2.id)}">${showDescriptions ? "Verberg" : "Toon"} beschrijvingen Level 3</button>
+        <button class="text-action" type="button" data-action="collapse-level2" data-id="${esc(l2.id)}">Level 2 inklappen</button>
+      </div><div class="level3-list">${items || (ui.editing ? "" : `<p class="hint">Geen Level 3-capabilities.</p>`)}
+        <button class="add edit-only" type="button" data-action="add-capability" data-domain="${esc(d.id)}" data-group="${esc(l2.id)}">+ Level 3</button>
+      </div>` : ""}
+    </section>`;
+  }
+  const entries = [];
+  model.domains.forEach((d) => {
+    d.groups.forEach((l1) => {
+      const l2s = (l1.groups || []).filter((l2) => {
+        const l2Matches = q && queryMatch([l2.name, l2.description]);
+        return visibleCaps(d, l1, l2).length > 0 || l2Matches || ui.editing;
+      });
+      const l1Matches = q && queryMatch([l1.name, l1.owner, l1.description]);
+      if (!l1Matches && !l2s.length && !ui.editing) return;
+      const expanded = ui.expandedLevel1.has(l1.id);
+      const showDescriptions = ui.showLevel2Descriptions.has(l1.id);
+      const nested = l2s.map((l2) => renderLevel2(d, l1, l2)).join("");
+      entries.push({ category: l1.category || "Overig", domain: d, html: `<article class="level1-card${expanded ? " is-expanded" : ""}" id="level1-${esc(l1.id)}">
+        <div class="level1-head"><button class="level1-title" type="button" data-action="expand-level1" data-id="${esc(l1.id)}" aria-expanded="${expanded}">${highlight(l1.name, q)}</button></div>
+        ${expanded ? `<div class="level-actions">
+          <button class="text-action" type="button" data-action="toggle-level2-descriptions" data-id="${esc(l1.id)}">${showDescriptions ? "Verberg" : "Toon"} beschrijvingen Level 2</button>
+          <button class="text-action" type="button" data-action="collapse-level1" data-id="${esc(l1.id)}">Inklappen / Terug naar overzicht</button>
+          <button class="add edit-only" type="button" data-action="add-subgroup" data-domain="${esc(d.id)}" data-group="${esc(l1.id)}">+ Level 2</button>
+        </div><div class="level2-list">${nested || (ui.editing ? "" : `<p class="hint">Geen Level 2-capabilities.</p>`)}</div>` : ""}
+      </article>` });
+    });
+  });
+  if (!entries.length && !ui.editing) {
+    document.getElementById("board").innerHTML = `<div class="empty">Geen capabilities voor deze zoek- of filterkeuze.</div>`;
+    return;
+  }
+  const extraCategories = [...new Set(entries.map((entry) => entry.category))]
+    .filter((category) => !LAYER_ORDER.includes(category) && category !== "Overig")
+    .sort((a, b) => a.localeCompare(b, "nl"));
+  const categories = [...LAYER_ORDER, ...extraCategories];
+  if (entries.some((entry) => entry.category === "Overig") || ui.editing) categories.push("Overig");
+  document.getElementById("board").innerHTML = categories.map((category) => {
+    const layerEntries = entries.filter((entry) => entry.category === category);
+    const cards = layerEntries.map((entry) => entry.html);
+    if (ui.editing && category === "Overig") {
+      model.domains.forEach((d) => cards.push(`<div class="edit-domain"><span>${esc(d.name)}</span><button class="add" type="button" data-action="add-group" data-domain="${esc(d.id)}">+ Level 1</button></div>`));
+    }
+    return `<section class="layer" data-category="${esc(category)}"><header class="layer-head"><h2>${esc(category)}</h2><small>${layerEntries.length} Level 1-capabilities</small></header><div class="layer-grid">${cards.join("")}</div></section>`;
+  }).join("");
+  if (ui.editing) document.getElementById("board").insertAdjacentHTML("beforeend", `<button class="add domain-add" type="button" data-action="add-domain">+ Domein</button>`);
+}
+function renderMap() {
+  renderBoard();
+}
+function fillIdentity() {
+  document.getElementById("org-name").value = model.meta.organization;
+  document.getElementById("model-name").value = model.meta.name;
+  document.getElementById("intro").value = model.meta.description;
+  document.title = model.meta.organization + " · " + model.meta.name;
+}
+function renderPanel() {
+  const loc = locate(ui.selection);
+  const panel = document.getElementById("panel");
+  if (!loc) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const item = loc.item;
+  const labels = { domain: "Domein", group: "Level 1", subgroup: "Level 2", capability: "Level 3" };
+  document.getElementById("panel-kicker").textContent = labels[loc.level];
+  const crumb = [loc.domain && loc.domain.name, loc.parentGroup && loc.parentGroup.name, loc.level !== "domain" && loc.group && loc.group.name, loc.level === "capability" ? item.name : ""].filter(Boolean);
+  document.getElementById("panel-crumb").textContent = crumb.join("  /  ");
+  const fields = [];
+  const typeOptions = [
+    ["", "Nog niet bepaald"], ["standaard", "Standaard"],
+    ["onderscheidend", "Onderscheidend"], ["innovatief", "Innovatief"]
+  ];
+  fields.push(`<label class="field"><span>Naam</span><input data-field="name" value="${esc(item.name)}" ${ui.editing ? "" : "readonly"} /></label>`);
+  if (loc.level === "group") {
+    const categoryOptions = [["", "Geen laag"], ...LAYER_ORDER.map((category) => [category, category])];
+    if (item.category && !LAYER_ORDER.includes(item.category)) categoryOptions.push([item.category, item.category]);
+    fields.push(`<label class="field"><span>Domeinlaag</span><select data-field="category" ${ui.editing ? "" : "disabled"}>${categoryOptions.map(([value, label]) => `<option value="${esc(value)}"${(item.category || "") === value ? " selected" : ""}>${esc(label)}</option>`).join("")}</select></label>`);
+  }
+  if (loc.level === "capability") {
+    fields.push(`<div class="field"><span>Volwassenheid</span><div class="seg" role="radiogroup" aria-label="Volwassenheid">${MATURITY.map((m) => {
+      const on = Number(item.maturity) === m.v;
+      return `<button type="button" class="${on ? "is-on" : ""}" data-action="maturity" data-value="${m.v}" title="${esc(m.label)}" ${ui.editing ? "" : "disabled"}>${m.short}<small>${esc(m.v === 0 ? "Geen" : m.label)}</small></button>`;
+    }).join("")}</div></div>`);
+  }
+  fields.push(`<label class="field"><span>Eigenaar</span><input data-field="owner" value="${esc(item.owner || "")}" ${ui.editing ? "" : "readonly"} /></label>`);
+  fields.push(`<label class="field"><span>Type</span><select data-field="type" ${ui.editing ? "" : "disabled"}>${typeOptions.map(([value, label]) => `<option value="${value}"${item.type === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`);
+  const descriptionLabel = { domain: "Beschrijving domein", group: "Beschrijving Level 1", subgroup: "Beschrijving Level 2", capability: "Beschrijving Level 3" };
+  fields.push(`<label class="field"><span>${descriptionLabel[loc.level]}</span><textarea data-field="description" ${ui.editing ? "" : "readonly"}>${esc(item.description || "")}</textarea></label>`);
+  if (loc.level === "capability") {
+    fields.push(`<label class="field"><span>Toelichting</span><textarea data-field="notes" ${ui.editing ? "" : "readonly"}>${esc(item.notes || "")}</textarea></label>`);
+    fields.push(`<label class="field"><span>Afbakening</span><textarea data-field="boundary" ${ui.editing ? "" : "readonly"}>${esc(item.boundary || "")}</textarea></label>`);
+    fields.push(`<label class="field"><span>Bronnen</span><textarea data-field="sources" ${ui.editing ? "" : "readonly"}>${esc(item.sources || "")}</textarea></label>`);
+  }
+  if (loc.level === "domain") {
+    fields.push(`<label class="field edit-only"><span>Kleur</span><input data-field="color" type="color" value="${esc(item.color || "#0e6b66")}" /></label>`);
+  }
+  if (loc.level !== "capability") {
+    const caps = loc.level === "domain" ? allCaps([item]) : allCaps([{ groups: [item] }]);
+    const avg = formatAvg(caps);
+    fields.push(`<div class="computed">Gemiddelde volwassenheid ${esc(nlNum(avg))} · ${caps.length} capabilities</div>`);
+  }
+  fields.push(`<div class="panel-actions edit-only">
+    <button class="btn" type="button" data-action="move" data-dir="-1">Omhoog</button>
+    <button class="btn" type="button" data-action="move" data-dir="1">Omlaag</button>
+    <button class="btn danger" type="button" data-action="delete">${esc(labels[loc.level])} verwijderen</button>
+  </div>`);
+  document.getElementById("panel-body").innerHTML = fields.join("");
+  document.getElementById("panel-body").scrollTop = 0;
+}
+function openSelection(level, id) {
+  ui.selection = { level, id };
+  const loc = locate(ui.selection);
+  if (loc && level === "group") ui.expandedLevel1.add(id);
+  if (loc && level === "subgroup") {
+    if (loc.parentGroup) ui.expandedLevel1.add(loc.parentGroup.id);
+    ui.expandedLevel2.add(id);
+  }
+  if (loc && level === "capability") {
+    if (loc.parentGroup) ui.expandedLevel1.add(loc.parentGroup.id);
+    if (loc.group && loc.parentGroup) ui.expandedLevel2.add(loc.group.id);
+  }
+  renderPanel();
+  renderMap();
+  if (ui.editing) {
+    const input = document.querySelector("#panel-body [data-field='name']");
+    if (input) { input.focus(); if (input.value.startsWith("Nieuw")) input.select(); }
+  }
+}
+function closePanel() {
+  ui.selection = null;
+  document.getElementById("panel").hidden = true;
+  renderMap();
+}
+function collapseLevel1(id) {
+  ui.expandedLevel1.delete(id);
+  const loc = locate(ui.selection);
+  const rootId = loc && (loc.level === "group" ? loc.item.id : loc.parentGroup ? loc.parentGroup.id : loc.group && loc.group.id);
+  if (rootId === id) {
+    ui.selection = null;
+    document.getElementById("panel").hidden = true;
+  }
+  renderMap();
+}
+function collapseLevel2(id) {
+  ui.expandedLevel2.delete(id);
+  const loc = locate(ui.selection);
+  if (loc && ((loc.level === "subgroup" && loc.item.id === id) || (loc.level === "capability" && loc.group.id === id))) {
+    ui.selection = null;
+    document.getElementById("panel").hidden = true;
+  }
+  renderMap();
+}
+function toggleDescriptionSet(set, id) {
+  if (set.has(id)) set.delete(id);
+  else set.add(id);
+  renderMap();
+}
+function setEditing(on) {
+  ui.editing = on;
+  document.body.classList.toggle("is-editing", on);
+  document.getElementById("edit-toggle").setAttribute("aria-pressed", on ? "true" : "false");
+  document.getElementById("edit-toggle").textContent = on ? "Klaar met bewerken" : "Bewerken";
+  document.getElementById("org-name").readOnly = !on;
+  document.getElementById("model-name").readOnly = !on;
+  document.getElementById("intro").readOnly = !on;
+  updateBanner();
+  renderMap();
+  if (ui.selection) renderPanel();
+}
+function applyModel(next, message) {
+  model = normalize(next);
+  ui.selection = null;
+  ui.expandedLevel1.clear();
+  ui.expandedLevel2.clear();
+  ui.showLevel2Descriptions.clear();
+  ui.showLevel3Descriptions.clear();
+  document.getElementById("panel").hidden = true;
+  fillIdentity();
+  updateBanner();
+  setEditing(ui.editing);
+  persist();
+  flash(message);
+}
+function updateBanner() {
+  const banner = document.getElementById("banner");
+  const dismissed = localStorage.getItem(BANNER_KEY) === "1";
+  const show = ui.editing && !dismissed && !localStorage.getItem(STORAGE_KEY);
+  banner.hidden = !show;
+}
+
+function addDomain() {
+  const item = D(uid("d"), "Nieuw domein", PALETTE[model.domains.length % PALETTE.length], "", "", []);
+  model.domains.push(item);
+  persist();
+  openSelection("domain", item.id);
+}
+function addGroup(domainId) {
+  const domain = model.domains.find((d) => d.id === domainId);
+  if (!domain) return;
+  const item = G(uid("g"), "Nieuwe groep", "", "", []);
+  domain.groups.push(item);
+  persist();
+  openSelection("group", item.id);
+}
+function addSubgroup(domainId, groupId) {
+  const domain = model.domains.find((d) => d.id === domainId);
+  const group = domain && allGroups([domain]).find((g) => g.id === groupId);
+  if (!group) return;
+  group.groups = group.groups || [];
+  const item = G(uid("g"), "Nieuw Level 2", "", "", []);
+  group.groups.push(item);
+  persist();
+  openSelection("subgroup", item.id);
+}
+function addCapability(domainId, groupId) {
+  const domain = model.domains.find((d) => d.id === domainId);
+  const group = domain && allGroups([domain]).find((g) => g.id === groupId);
+  if (!group) return;
+  const item = C(uid("c"), "Nieuwe capability", 0, "", "");
+  group.capabilities.push(item);
+  persist();
+  openSelection("capability", item.id);
+}
+function moveSelected(dir) {
+  const loc = locate(ui.selection);
+  if (!loc) return;
+  const j = loc.index + dir;
+  if (j < 0 || j >= loc.list.length) return;
+  const [item] = loc.list.splice(loc.index, 1);
+  loc.list.splice(j, 0, item);
+  persist();
+  renderMap();
+}
+function deleteSelected() {
+  const loc = locate(ui.selection);
+  if (!loc) return;
+  const labels = { domain: "domein", group: "groep", capability: "capability" };
+  const extra = loc.level === "capability" ? "" : " Alles wat erin zit, verdwijnt mee.";
+  if (!confirm(labels[loc.level].charAt(0).toUpperCase() + labels[loc.level].slice(1) + ' "' + loc.item.name + '" verwijderen?' + extra)) return;
+  loc.list.splice(loc.index, 1);
+  ui.selection = null;
+  document.getElementById("panel").hidden = true;
+  persist();
+  renderMap();
+}
+function onField(field, value) {
+  const loc = locate(ui.selection);
+  if (!loc) return;
+  loc.item[field] = field === "maturity" ? clampMaturity(value) : value;
+  persist();
+  if (field === "name" || field === "owner" || field === "maturity" || field === "color" || field === "category") renderMap();
+}
+
+function exportJson() {
+  const text = JSON.stringify(model, null, 2) + "\n";
+  download(fileSlug() + "-capability-model.json", blobText(text));
+  flash("JSON-bestand gedownload.");
+}
+function importJsonFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result));
+      if (!isModel(data)) throw new Error("structuur");
+      if (!confirm("Het huidige model in deze browser vervangen door dit JSON-bestand?")) return;
+      applyModel(data, "JSON geïmporteerd.");
+    } catch (err) {
+      flash("Dit JSON-bestand is geen capability-model.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function csvTemplate() {
+  const header = ["Organisatiedomein", "Domein", "Level 1", "Beschrijving level 1", "Level 2", "Beschrijving level 2", "Toelichting", "Afbakening", "Bronnen", "", "Level 3", "Beschrijving level 3"];
+  const example = ["Markt & klant", "Primair", "Klantrelaties", "Bestaande opdrachtgevers houden.", "Accountbeheer", "Contracten en contacten beheren.", "", "", "", "", "Accountbeheer", "Vaste opdrachtgevers beheren."];
+  const sep = ";";
+  const lines = [header, example].map((row) => row.map(csvCell).join(sep)).join("\n");
+  download("capability-model-sjabloon.csv", new Blob(["\uFEFF" + lines + "\n"], { type: "text/csv;charset=utf-8" }));
+}
+function csvCell(value) {
+  const text = String(value ?? "");
+  if (/[;"\n]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+  return text;
+}
+function parseCsv(text) {
+  const sample = text.slice(0, 2000);
+  const sep = (sample.match(/;/g) || []).length > (sample.match(/,/g) || []).length ? ";" : ",";
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let q = false;
+  const src = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (q) {
+      if (c === '"') {
+        if (src[i + 1] === '"') { cell += '"'; i++; }
+        else q = false;
+      } else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => String(x).trim()));
+}
+function loadSheetJs() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+    script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("SheetJS geladen maar niet beschikbaar."));
+    script.onerror = () => reject(new Error("Excel-bibliotheek niet geladen. Gebruik CSV of controleer de internetverbinding."));
+    document.head.appendChild(script);
+  });
+}
+async function readTable(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".csv") || file.type.includes("csv") || name.endsWith(".txt")) {
+    const text = await file.text();
+    return parseCsv(text);
+  }
+  const XLSX = await loadSheetJs();
+  const buffer = await file.arrayBuffer();
+  const wb = XLSX.read(buffer, { type: "array" });
+  const sheet = wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false });
+}
+function guessMap(headers) {
+  const map = {};
+  const used = new Set();
+  function pass(kind) {
+    MAP_FIELDS.forEach(([field, , aliases]) => {
+      if (map[field] != null) return;
+      const idx = headers.findIndex((h, i) => {
+        if (used.has(i)) return false;
+        const n = normHeader(h);
+        return aliases.some((a) => kind === "exact" ? n === a : n.includes(a));
+      });
+      if (idx >= 0) { map[field] = String(idx); used.add(idx); }
+    });
+  }
+  pass("exact");
+  pass("includes");
+  return map;
+}
+function showExcelTable(headers, rows) {
+  excel = { headers, rows, map: guessMap(headers) };
+  const options = ['<option value="">—</option>'].concat(headers.map((h, i) => `<option value="${i}">${esc(h || "Kolom " + (i + 1))}</option>`)).join("");
+  document.getElementById("excel-map").hidden = false;
+  document.getElementById("excel-map").innerHTML = `<div class="map">${MAP_FIELDS.map(([field, label]) => (
+    `<label>${esc(label)}<select data-map="${field}">${options}</select></label>`
+  )).join("")}</div>`;
+  MAP_FIELDS.forEach(([field]) => {
+    const sel = document.querySelector(`[data-map="${field}"]`);
+    if (excel.map[field] != null) sel.value = excel.map[field];
+  });
+  document.getElementById("excel-apply").disabled = false;
+  updateExcelPreview();
+}
+function currentMap() {
+  const map = {};
+  document.querySelectorAll("[data-map]").forEach((sel) => { if (sel.value !== "") map[sel.dataset.map] = sel.value; });
+  return map;
+}
+function cellOf(row, map, field) {
+  if (map[field] == null || map[field] === "") return "";
+  return String(row[Number(map[field])] ?? "").trim();
+}
+function parseMaturity(v) {
+  const text = String(v ?? "").trim();
+  if (!text) return 0;
+  const leading = text.match(/^(\d+(?:[.,]\d+)?)/);
+  if (leading) return clampMaturity(Number(leading[1].replace(",", ".")));
+  const key = normHeader(text);
+  const labels = { "ad hoc": 1, herhaalbaar: 2, gedefinieerd: 3, beheerst: 4, optimaal: 5, onbekend: 0 };
+  return labels[key] != null ? labels[key] : 0;
+}
+function treeFromExcel(mode) {
+  const map = currentMap();
+  if (map.l3 == null) throw new Error("Wijs minimaal een kolom voor Level 3 toe.");
+  const domains = mode === "merge" ? JSON.parse(JSON.stringify(model.domains)) : [];
+  let currentDomain = "";
+  let currentCategory = "";
+  let currentDomainDescription = "";
+  let currentLevel1 = "";
+  let currentLevel1Description = "";
+  let currentLevel2 = "";
+  let currentLevel2Description = "";
+  let created = 0;
+  let updated = 0;
+  let skipped = 0;
+  excel.rows.forEach((row) => {
+    const domainValue = cellOf(row, map, "domain");
+    const categoryValue = cellOf(row, map, "category");
+    const level1Value = cellOf(row, map, "l1");
+    const l2 = cellOf(row, map, "l2");
+    const l3 = cellOf(row, map, "l3");
+    const domainDescription = cellOf(row, map, "domaindesc");
+    const level1Description = cellOf(row, map, "l1desc");
+    const level2Description = cellOf(row, map, "l2desc");
+    if (domainValue) currentDomain = domainValue;
+    if (categoryValue) currentCategory = categoryValue;
+    if (domainDescription) currentDomainDescription = domainDescription;
+    if (level1Value) currentLevel1 = level1Value;
+    if (level1Description) currentLevel1Description = level1Description;
+    if (l2) currentLevel2 = l2;
+    if (level2Description) currentLevel2Description = level2Description;
+    if (!l3) { skipped++; return; }
+    const domainName = currentDomain || "Capabilities";
+    let domain = domains.find((d) => normKey(d.name) === normKey(domainName));
+    if (!domain) {
+      domain = D(uid("d"), domainName, PALETTE[domains.length % PALETTE.length], "", "", []);
+      domains.push(domain);
+    }
+    const l1owner = cellOf(row, map, "l1owner");
+    if (currentDomainDescription) domain.description = currentDomainDescription;
+    if (l1owner) domain.owner = l1owner;
+    const level1Name = currentLevel1 || "Algemeen";
+    let group = domain.groups.find((g) => normKey(g.name) === normKey(level1Name)
+      && (!currentCategory || !g.category || normKey(g.category) === normKey(currentCategory)));
+    if (!group) {
+      group = G(uid("g"), level1Name, "", "", []);
+      domain.groups.push(group);
+    }
+    if (currentCategory) group.category = currentCategory;
+    const l2owner = cellOf(row, map, "l2owner");
+    if (currentLevel1Description) group.description = currentLevel1Description;
+    if (l2owner && !currentLevel2) group.owner = l2owner;
+    let parent = group;
+    if (currentLevel2) {
+      group.groups = group.groups || [];
+      parent = group.groups.find((g) => normKey(g.name) === normKey(currentLevel2));
+      if (!parent) {
+        parent = G(uid("g"), currentLevel2, "", "", []);
+        group.groups.push(parent);
+      }
+      if (currentLevel2Description) parent.description = currentLevel2Description;
+      if (l2owner) parent.owner = l2owner;
+    }
+    let cap = parent.capabilities.find((c) => normKey(c.name) === normKey(l3));
+    if (!cap) {
+      cap = C(uid("c"), l3, 0, "", "");
+      Object.assign(cap, { boundary: "", sources: "" });
+      parent.capabilities.push(cap);
+      created++;
+    } else updated++;
+    const desc = cellOf(row, map, "l3desc");
+    const owner = cellOf(row, map, "owner");
+    const notes = cellOf(row, map, "notes");
+    const boundary = cellOf(row, map, "boundary");
+    const sources = cellOf(row, map, "sources");
+    const maturity = cellOf(row, map, "maturity");
+    if (desc) cap.description = desc;
+    if (owner) cap.owner = owner;
+    if (notes) cap.notes = notes;
+    if (boundary) cap.boundary = boundary;
+    if (sources) cap.sources = sources;
+    if (maturity) cap.maturity = parseMaturity(maturity);
+  });
+  return { domains, created, updated, skipped };
+}
+function updateExcelPreview() {
+  const box = document.getElementById("excel-preview");
+  try {
+    const mode = document.querySelector('input[name="excel-mode"]:checked').value;
+    const result = treeFromExcel(mode);
+    const names = allCaps(result.domains).slice(0, 6).map((c) => "· " + c.name).join("\n");
+    box.hidden = false;
+    box.className = "preview";
+    box.textContent = `${result.domains.length} domeinen, ${allCaps(result.domains).length} capabilities. Nieuw: ${result.created}, bijgewerkt: ${result.updated}, rijen zonder capability: ${result.skipped}.\n${names}`;
+    document.getElementById("excel-apply").disabled = allCaps(result.domains).length === 0;
+  } catch (err) {
+    box.hidden = false;
+    box.className = "preview is-error";
+    box.textContent = err.message;
+    document.getElementById("excel-apply").disabled = true;
+  }
+}
+async function handleExcelFile(file) {
+  if (!file) return;
+  try {
+    const table = await readTable(file);
+    if (!table.length) throw new Error("Het bestand bevat geen rijen.");
+    const headers = table[0].map((h, i) => String(h || "").trim() || "Kolom " + (i + 1));
+    const rows = table.slice(1).filter((r) => r.some((x) => String(x).trim()));
+    if (!rows.length) throw new Error("Er zijn alleen kolomkoppen, geen gegevensrijen.");
+    showExcelTable(headers, rows);
+    flash(file.name + " gelezen. Controleer de kolommen en vul daarna het model.");
+  } catch (err) {
+    document.getElementById("excel-preview").hidden = false;
+    document.getElementById("excel-preview").className = "preview is-error";
+    document.getElementById("excel-preview").textContent = err.message || "Het bestand kon niet worden gelezen.";
+  }
+}
+function applyExcel() {
+  const mode = document.querySelector('input[name="excel-mode"]:checked').value;
+  const result = treeFromExcel(mode);
+  if (!confirm(mode === "replace" ? "Het huidige model vervangen door de gegevens uit dit bestand?" : "Capabilities op naam aanvullen vanuit dit bestand?")) return;
+  const next = JSON.parse(JSON.stringify(model));
+  next.domains = result.domains;
+  applyModel(next, `Model gevuld: ${result.created} nieuw, ${result.updated} bijgewerkt.`);
+  document.getElementById("modal-excel").hidden = true;
+}
+
+function ghHeaders(g) {
+  return {
+    Accept: "application/vnd.github+json",
+    Authorization: "Bearer " + g.token,
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+}
+function ghPath(g) {
+  return g.path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+}
+function validateGithub(g) {
+  if (!/^[\w.-]+$/.test(g.owner) || !/^[\w.-]+$/.test(g.repo)) throw new Error("Eigenaar of repository ziet er ongeldig uit.");
+  if (!g.path || g.path.includes("..")) throw new Error("Kies een bestandspad, bijvoorbeeld data/model.json.");
+}
+async function ghError(res) {
+  let detail = "";
+  try { detail = (await res.json()).message || ""; } catch (err) { detail = ""; }
+  if (res.status === 401 || res.status === 403) return new Error("Token geweigerd. Geef het token Contents-rechten op deze repository. " + detail);
+  if (res.status === 404) return new Error("Repository of bestand niet gevonden. Bij een privérepository is een token nodig. " + detail);
+  if (res.status === 409) return new Error("Het bestand is intussen gewijzigd. Laad opnieuw en sla daarna nog eens op.");
+  return new Error(detail || "GitHub antwoordde met status " + res.status + ".");
+}
+async function apiGetFile(g) {
+  const url = `https://api.github.com/repos/${g.owner}/${g.repo}/contents/${ghPath(g)}?ref=${encodeURIComponent(g.branch)}`;
+  const res = await fetch(url, { headers: ghHeaders(g) });
+  if (res.status === 404) return null;
+  if (!res.ok) throw await ghError(res);
+  return res.json();
+}
+function encodeB64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+function decodeB64(b64) {
+  const bin = atob(String(b64).replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+async function loadFromGithub(silent) {
+  const g = saveGithubSettings();
+  validateGithub(g);
+  const box = document.getElementById("gh-result");
+  try {
+    let text = "";
+    if (g.token) {
+      const file = await apiGetFile(g);
+      if (!file) throw new Error("Er staat nog geen modelbestand op dit pad. Sla het model eerst op.");
+      text = decodeB64(file.content || "");
+    } else {
+      const url = `https://raw.githubusercontent.com/${g.owner}/${g.repo}/${encodeURIComponent(g.branch)}/${ghPath(g)}?t=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Bestand niet geladen. Bij een privérepository heb je een token nodig.");
+      text = await res.text();
+    }
+    const data = JSON.parse(text);
+    if (!isModel(data)) throw new Error("Het bestand is geen capability-model.");
+    applyModel(data, "Model geladen vanaf GitHub.");
+    box.className = "hint is-ok";
+    box.textContent = "Geladen vanaf " + g.owner + "/" + g.repo + " (" + g.path + ").";
+  } catch (err) {
+    box.className = "hint is-error";
+    box.textContent = err.message || "Laden is mislukt.";
+    if (!silent) flash(err.message || "Laden van GitHub is mislukt.");
+  }
+}
+async function saveToGithub() {
+  const g = saveGithubSettings();
+  const box = document.getElementById("gh-result");
+  try {
+    validateGithub(g);
+    if (!g.token) throw new Error("Vul een token in om naar de repository te kunnen schrijven.");
+    const existing = await apiGetFile(g);
+    const body = {
+      message: "Werk capability-model bij",
+      content: encodeB64(JSON.stringify(model, null, 2) + "\n"),
+      branch: g.branch
+    };
+    if (existing && existing.sha) body.sha = existing.sha;
+    const res = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${ghPath(g)}`, {
+      method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(g)),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw await ghError(res);
+    box.className = "hint is-ok";
+    box.textContent = "Opgeslagen in " + g.path + " op branch " + g.branch + ".";
+    flash("Model opgeslagen in GitHub.");
+  } catch (err) {
+    box.className = "hint is-error";
+    box.textContent = err.message || "Opslaan is mislukt.";
+    flash(err.message || "Opslaan naar GitHub is mislukt.");
+  }
+}
+
+function buildPrint() {
+  const caps = allCaps();
+  const avg = formatAvg(caps);
+  const when = new Date().toLocaleString("nl-NL", { dateStyle: "long", timeStyle: "short" });
+  const domains = model.domains.map((d) => {
+    const renderPrintGroup = (g, level = 1) => {
+      const items = g.capabilities.map((c) => {
+        const m = maturityOf(c.maturity);
+        return `<div class="sheet-cap">
+          <div><strong>${esc(c.name)}</strong> <span class="badge">${esc(m.v ? m.v + " " + m.label : "Geen score")}</span> <span>${esc(c.owner || "Geen eigenaar")}</span></div>
+          <p>${esc(c.description || "")}</p>
+          ${c.notes ? `<p><strong>Toelichting:</strong> ${esc(c.notes)}</p>` : ""}
+          ${c.boundary ? `<p><strong>Afbakening:</strong> ${esc(c.boundary)}</p>` : ""}
+          ${c.sources ? `<p><strong>Bronnen:</strong> ${esc(c.sources)}</p>` : ""}
+        </div>`;
+      }).join("");
+      const nested = (g.groups || []).map((child) => renderPrintGroup(child, level + 1)).join("");
+      const heading = level === 1 ? "h3" : "h4";
+      return `<section><${heading}>${esc(g.name)}</${heading}><p>${esc(g.owner || "")}${g.description ? " — " + esc(g.description) : ""}</p>${items}${nested}</section>`;
+    };
+    const groups = d.groups.map((g) => renderPrintGroup(g)).join("");
+    return `<article class="sheet-domain"><h2>${esc(d.name)}</h2><p>Eigenaar: ${esc(d.owner || "—")}. Gemiddelde volwassenheid ${esc(nlNum(formatAvg(allCaps([d]))))}.</p><p>${esc(d.description || "")}</p>${groups}</article>`;
+  }).join("");
+  document.getElementById("print-root").innerHTML = `<header class="sheet-head">
+    <h1>${esc(model.meta.organization)}</h1>
+    <p>${esc(model.meta.name)} · ${caps.length} capabilities · gemiddelde volwassenheid ${esc(nlNum(avg))}</p>
+    <p>${esc(model.meta.description || "")}</p>
+    <p>Afdruk van ${esc(when)}. Scores: 1 ad hoc, 2 herhaalbaar, 3 gedefinieerd, 4 beheerst, 5 optimaal.</p>
+  </header>${domains}`;
+}
+
+function openModal(id) {
+  document.getElementById(id).hidden = false;
+}
+function closeModal(id) {
+  document.getElementById(id).hidden = true;
+}
+
+document.body.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+  const action = target.dataset.action;
+  if (action === "toggle-edit") setEditing(!ui.editing);
+  else if (action === "export-json") exportJson();
+  else if (action === "import-json") document.getElementById("json-file").click();
+  else if (action === "open-excel") openModal("modal-excel");
+  else if (action === "print") { buildPrint(); window.print(); }
+  else if (action === "open-github") { fillGithubForm(); openModal("modal-gh"); }
+  else if (action === "close-modal") closeModal(target.dataset.modal);
+  else if (action === "jump") {
+    const el = document.getElementById("domain-" + target.dataset.id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (action === "jump-level1") {
+    const el = document.getElementById("level1-" + target.dataset.id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (action === "open") openSelection(target.dataset.level, target.dataset.id);
+  else if (action === "expand-level1") openSelection("group", target.dataset.id);
+  else if (action === "expand-level2") openSelection("subgroup", target.dataset.id);
+  else if (action === "collapse-level1") collapseLevel1(target.dataset.id);
+  else if (action === "collapse-level2") collapseLevel2(target.dataset.id);
+  else if (action === "toggle-level2-descriptions") toggleDescriptionSet(ui.showLevel2Descriptions, target.dataset.id);
+  else if (action === "toggle-level3-descriptions") toggleDescriptionSet(ui.showLevel3Descriptions, target.dataset.id);
+  else if (action === "close-panel") closePanel();
+  else if (action === "add-domain") addDomain();
+  else if (action === "add-group") addGroup(target.dataset.domain);
+  else if (action === "add-subgroup") addSubgroup(target.dataset.domain, target.dataset.group);
+  else if (action === "add-capability") addCapability(target.dataset.domain, target.dataset.group);
+  else if (action === "maturity") {
+    onField("maturity", target.dataset.value);
+    document.querySelectorAll("#panel [data-action='maturity']").forEach((btn) => {
+      btn.classList.toggle("is-on", btn.dataset.value === String(target.dataset.value));
+    });
+  }
+  else if (action === "move") moveSelected(Number(target.dataset.dir));
+  else if (action === "delete") deleteSelected();
+  else if (action === "dismiss-banner") {
+    localStorage.setItem(BANNER_KEY, "1");
+    document.getElementById("banner").hidden = true;
+  } else if (action === "reset-sample") {
+    if (confirm("Alle lokale wijzigingen vervangen door de voorbeelddata van SV Hillegom?")) applyModel(createSample(), "Voorbeelddata hersteld.");
+  } else if (action === "pick-excel") document.getElementById("excel-file").click();
+  else if (action === "template") csvTemplate();
+  else if (action === "apply-excel") {
+    try { applyExcel(); } catch (err) { flash(err.message); }
+  } else if (action === "github-load") loadFromGithub(false);
+  else if (action === "github-save") saveToGithub();
+  else if (action === "toggle-token") {
+    const input = document.getElementById("gh-token");
+    input.type = input.type === "password" ? "text" : "password";
+  }
+});
+
+document.body.addEventListener("input", (event) => {
+  const field = event.target.dataset.field;
+  if (field) {
+    onField(field, event.target.value);
+    return;
+  }
+  if (event.target.dataset.map != null || event.target.name === "excel-mode") {
+    if (excel.rows.length) updateExcelPreview();
+  }
+});
+
+document.getElementById("search").addEventListener("input", (event) => {
+  ui.query = event.target.value;
+  renderMap();
+});
+document.getElementById("org-name").addEventListener("input", (event) => {
+  model.meta.organization = event.target.value;
+  document.title = model.meta.organization + " · " + model.meta.name;
+  persist();
+});
+document.getElementById("model-name").addEventListener("input", (event) => {
+  model.meta.name = event.target.value;
+  document.title = model.meta.organization + " · " + model.meta.name;
+  persist();
+});
+document.getElementById("intro").addEventListener("input", (event) => {
+  model.meta.description = event.target.value;
+  persist();
+});
+document.getElementById("json-file").addEventListener("change", (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (file) importJsonFile(file);
+  event.target.value = "";
+});
+document.getElementById("excel-file").addEventListener("change", (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (file) handleExcelFile(file);
+  event.target.value = "";
+});
+const drop = document.getElementById("excel-drop");
+["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, (event) => {
+  event.preventDefault();
+  drop.classList.add("is-over");
+}));
+["dragleave", "drop"].forEach((name) => drop.addEventListener(name, (event) => {
+  event.preventDefault();
+  drop.classList.remove("is-over");
+}));
+drop.addEventListener("drop", (event) => {
+  const file = event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file) handleExcelFile(file);
+});
+document.querySelectorAll("[data-gh]").forEach((el) => {
+  el.addEventListener("change", saveGithubSettings);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!document.getElementById("modal-excel").hidden) { closeModal("modal-excel"); return; }
+  if (!document.getElementById("modal-gh").hidden) { closeModal("modal-gh"); return; }
+  if (ui.selection) closePanel();
+});
+window.addEventListener("beforeprint", buildPrint);
+
+function init() {
+  const local = loadLocal();
+  model = local || normalize(createSample());
+  fillIdentity();
+  fillGithubForm();
+  updateBanner();
+  setEditing(false);
+  document.getElementById("status").textContent = statusText();
+  const g = loadGithubSettings();
+  if (g.autoLoad) loadFromGithub(true);
+}
+init();
+</script>
+</body>
+</html>
