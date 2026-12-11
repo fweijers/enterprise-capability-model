@@ -177,6 +177,27 @@
     background: #f0f6fc; border: 1.5px solid #60a5fa; border-radius: 8px; color: #002855;
   }
   .level2-block.is-expanded { grid-column: 1 / -1; height: auto; min-height: 88px; overflow: visible; }
+  .level2-block.color-strategic { background: #e8f1fb; border-color: #93b9df; }
+  .level2-block.color-operational { background: #eef2ec; border-color: #aebba7; }
+  .level2-block.color-sufficient { background: #edf7ef; border-color: #91b99a; }
+  .level2-block.color-attention { background: #fff1db; border-color: #d7a85b; }
+  .level2-block.color-neutral { background: #f0f6fc; border-color: #60a5fa; }
+  .level2-block.heat-focus-attention { background: #ffe1d6; border-color: #c96b4b; }
+  .level2-block.heat-focus-sufficient { background: #edf7ef; border-color: #91b99a; }
+  .level2-block.heat-priority-high { background: #f8b7a6; border-color: #b94a32; border-width: 3px; }
+  .level2-block.heat-priority-operational { background: #fde2a8; border-color: #d48b32; }
+  .level2-block.heat-owner-unassigned { background: #fff0f0; border: 2px dashed #c95a5a; }
+  .level2-block.heat-owner-assigned { background: #edf4fb; border-color: #90add0; }
+  .level2-block.is-dimmed { opacity: 0.25; transition: opacity 180ms ease; }
+  .color-toolbar { display: flex; align-items: center; gap: 8px; }
+  .color-select { border: 1px solid var(--line); background: white; border-radius: 999px; padding: 8px 10px; font-size: 13px; }
+  .color-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 28px; margin: -4px 0 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 7px; border-radius: 999px; }
+  .legend-item:hover, .legend-item.is-active { background: #edf4fb; color: var(--ink); }
+  .legend-reset { display: inline-flex; align-items: center; border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 7px; text-decoration: underline; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(0,0,0,.12); }
+  .metadata-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .metadata-badge { display: inline-flex; align-items: center; border-radius: 999px; background: #edf4fb; color: #475569; padding: 5px 8px; font-size: 12px; }
   .level2-head { display: flex; align-items: center; gap: 12px; }
   .level2-title { color: #002855; font-size: 15px; }
   .level-description { margin: 6px 0 0; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
@@ -356,7 +377,18 @@
           <input id="search" type="search" placeholder="Zoek capability, eigenaar of tekst" autocomplete="off" />
         </label>
         <button class="btn" id="toggle-all-level1" type="button" data-action="toggle-all-level1" aria-pressed="false">Alles openklappen</button>
+        <button class="btn" type="button" data-action="export-csv">Exporteer bijgewerkte CSV</button>
+        <button class="btn" type="button" data-action="download-heatmap">Download heatmap (PNG)</button>
+        <div class="color-toolbar">
+          <select class="color-select" id="level2-color-mode" aria-label="Heatmap Level 2">
+            <option value="domain">Geen heatmap (Standaard)</option>
+            <option value="focus2027">Heatmap: Focus 2027</option>
+            <option value="strategic">Heatmap: Strategische prioriteiten</option>
+            <option value="owner">Heatmap: Eigenaarschap</option>
+          </select>
+        </div>
       </div>
+      <div class="color-legend" id="level2-color-legend" aria-label="Legenda"></div>
       <div class="banner" id="banner">
         <p>Dit is voorbeelddata van SV Hillegom, zodat je het model meteen kunt testen. Bewerken slaat automatisch op in deze browser. Op een andere computer laad of schrijf je het model via GitHub, of via JSON-export.</p>
         <button class="btn" type="button" data-action="dismiss-banner">Sluiten</button>
@@ -450,7 +482,9 @@ const MAP_FIELDS = [
   ["l2desc", "Beschrijving level 2", ["beschrijving level 2", "level 2 description", "subgroepsomschrijving", "l2 description"]],
   ["l3desc", "Beschrijving level 3", ["beschrijving level 3", "level 3 description", "beschrijving", "omschrijving", "description"]],
   ["l1owner", "Domeineigenaar", ["domeineigenaar", "domain owner", "l1 eigenaar"]],
-  ["l2owner", "Groepseigenaar", ["groepseigenaar", "group owner", "l2 eigenaar"]],
+  ["l2owner", "Eigenaar", ["eigenaar", "groepseigenaar", "group owner", "l2 eigenaar"]],
+  ["l2type", "Type", ["type", "capabilitytype", "soort"]],
+  ["l2status", "Status 2027", ["status 2027", "status2027", "status"]],
   ["domain", "Organisatiedomein", ["organisatiedomein", "hoofddomein", "bedrijfsdomein", "domain"]],
   ["l1", "Level 1", ["level 1", "level1", "l1", "groep", "group"]],
   ["l2", "Level 2", ["level 2", "level2", "l2", "subdomein", "subgroep", "subgroup"]],
@@ -463,7 +497,7 @@ const MAP_FIELDS = [
 const LAYER_ORDER = ["Besturend", "Primair", "Ondersteunend"];
 
 const C = (id, name, maturity, owner, description, notes = "") => ({ id, name, maturity, owner, description, notes });
-const G = (id, name, owner, description, capabilities, notes = "", boundary = "", sources = "") => ({ id, name, owner, description, capabilities, notes, boundary, sources });
+const G = (id, name, owner, description, capabilities, notes = "", boundary = "", sources = "", type = "", status2027 = "") => ({ id, name, owner, description, capabilities, notes, boundary, sources, type, status2027 });
 const D = (id, name, color, owner, description, groups) => ({ id, name, color, owner, description, groups });
 
 function createSample() {
@@ -606,7 +640,8 @@ let model = null;
 let ui = {
   query: "", editing: false, selection: null,
   expandedLevel1: new Set(), expandedLevel2: new Set(),
-  showLevel2Descriptions: new Set(), showLevel3Descriptions: new Set()
+  showLevel2Descriptions: new Set(), showLevel3Descriptions: new Set(),
+  level2ColorMode: "domain", heatmapFocus: null
 };
 let excel = { headers: [], rows: [], map: {} };
 let statusTimer = 0;
@@ -699,6 +734,7 @@ function normalize(m) {
       g.boundary = g.boundary || "";
       g.sources = g.sources || "";
       g.type = g.type || "";
+      g.status2027 = g.status2027 || "";
       g.capabilities = Array.isArray(g.capabilities) ? g.capabilities : [];
       g.groups = Array.isArray(g.groups) ? g.groups : [];
       g.capabilities.forEach((c) => {
@@ -887,6 +923,43 @@ function renderBoard() {
     const l2Hit = queryMatch([l2.name, l2.owner, l2.description]);
     return l2.capabilities.filter((c) => capVisible(c, domainHit, domainHit || l1Hit || l2Hit));
   }
+  function level2HeatCategory(l2) {
+    const type = normHeader(l2.type);
+    const status = normHeader(l2.status2027);
+    if (ui.level2ColorMode === "focus2027") {
+      if (status.includes("aandachtspunt") && status.includes("2027")) return "attention";
+      if (status === "voorlopig voldoende") return "sufficient";
+      return "unknown";
+    }
+    if (ui.level2ColorMode === "strategic") {
+      if (type === "strategisch" && status.includes("aandachtspunt") && status.includes("2027")) return "strategic-attention";
+      if (type === "operationeel" && status.includes("aandachtspunt") && status.includes("2027")) return "operational-attention";
+      if (status === "voorlopig voldoende") return "on-track";
+      return "unknown";
+    }
+    if (ui.level2ColorMode === "owner") {
+      return String(l2.owner || "").trim() ? "assigned" : "unassigned";
+    }
+    return "domain";
+  }
+  function level2ColorClass(l2) {
+    const category = level2HeatCategory(l2);
+    if (ui.level2ColorMode === "focus2027") {
+      if (category === "attention") return " heat-focus-attention";
+      if (category === "sufficient") return " heat-focus-sufficient";
+      return " color-neutral";
+    }
+    if (ui.level2ColorMode === "strategic") {
+      if (category === "strategic-attention") return " heat-priority-high";
+      if (category === "operational-attention") return " heat-priority-operational";
+      if (category === "on-track") return " heat-focus-sufficient";
+      return " color-neutral";
+    }
+    if (ui.level2ColorMode === "owner") {
+      return category === "unassigned" ? " heat-owner-unassigned" : " heat-owner-assigned";
+    }
+    return "";
+  }
   function renderLevel2(d, l1, l2) {
     const caps = visibleCaps(d, l1, l2);
     const expanded = ui.expandedLevel2.has(l2.id);
@@ -896,7 +969,8 @@ function renderBoard() {
       const selected = ui.selection && ui.selection.level === "capability" && ui.selection.id === c.id;
       return `<div><button class="level3-item${selected ? " is-selected" : ""}" type="button" data-action="open" data-level="capability" data-id="${esc(c.id)}">${highlight(c.name, q)}</button>${showDescriptions && c.description ? `<p class="level3-description">${highlight(c.description, q)}</p>` : ""}</div>`;
     }).join("");
-    return `<section class="level2-block${expanded ? " is-expanded" : ""}">
+    const dimmed = ui.heatmapFocus && level2HeatCategory(l2) !== ui.heatmapFocus ? " is-dimmed" : "";
+    return `<section class="level2-block${expanded ? " is-expanded" : ""}${level2ColorClass(l2)}${dimmed}">
       <div class="level2-head"><button class="level2-title" type="button" data-action="expand-level2" data-id="${esc(l2.id)}" aria-expanded="${expanded}">${highlight(l2.name, q)}</button></div>
       ${ui.showLevel2Descriptions.has(l1.id) && l2.description ? `<p class="level-description">${highlight(l2.description, q)}</p>` : ""}
       ${expanded ? `<div class="level-actions">
@@ -951,6 +1025,7 @@ function renderBoard() {
     return `<section class="layer" data-category="${esc(category)}"><header class="layer-head"><h2>${esc(category)}</h2></header><div class="layer-grid">${cards.join("")}</div></section>`;
   }).join("");
   if (ui.editing) document.getElementById("board").insertAdjacentHTML("beforeend", `<button class="add domain-add" type="button" data-action="add-domain">+ Domein</button>`);
+  updateLevel2Legend();
   updateToggleAllLevel1();
 }
 function renderMap() {
@@ -991,6 +1066,17 @@ function renderPanel() {
     fields.push(`<label class="field"><span>Beschrijving</span><textarea data-field="description">${esc(item.description || "")}</textarea></label>`);
   } else {
     fields.push(`<div class="field"><span>Beschrijving</span><div class="description-view">${formatDescriptionHtml(item.description)}</div></div>`);
+  }
+  if (loc.level === "subgroup" || loc.level === "capability") {
+    const metadataItem = loc.level === "subgroup" ? item : loc.group;
+    if (metadataItem) {
+      fields.push(`<div class="metadata-badges"><span class="metadata-badge">Type: ${esc(metadataItem.type || "Niet bepaald")}</span><span class="metadata-badge">Status 2027: ${esc(metadataItem.status2027 || "Niet bepaald")}</span><span class="metadata-badge">Eigenaar: ${esc(metadataItem.owner || "Nog toe te wijzen")}</span></div>`);
+      const typeOptions = ["", "Strategisch", "Operationeel"];
+      const statusOptions = ["", "Voorlopig voldoende", "Aandachtspunt 2027"];
+      fields.push(`<label class="field"><span>Type</span><select data-field="type">${typeOptions.map((value) => `<option value="${esc(value)}"${metadataItem.type === value ? " selected" : ""}>${esc(value || "Niet bepaald")}</option>`).join("")}</select></label>`);
+      fields.push(`<label class="field"><span>Status 2027</span><select data-field="status2027">${statusOptions.map((value) => `<option value="${esc(value)}"${metadataItem.status2027 === value ? " selected" : ""}>${esc(value || "Niet bepaald")}</option>`).join("")}</select></label>`);
+      fields.push(`<label class="field"><span>Eigenaar</span><input data-field="owner" type="text" list="level2-owner-suggestions" value="${esc(metadataItem.owner || "")}" placeholder="Nog toe te wijzen" /><datalist id="level2-owner-suggestions">${["Bestuur", "Technische Commissie", "Jeugd", "Accommodatie", "Financiën", "Vrijwilligerszaken"].map((owner) => `<option value="${esc(owner)}"></option>`).join("")}</datalist></label>`);
+    }
   }
   if (loc.level === "subgroup") {
     fields.push(`<label class="field"><span>Toelichting (incl. afbakening)</span><textarea data-field="notes" ${ui.editing ? "" : "readonly"}>${esc(item.notes || "")}</textarea></label>`);
@@ -1158,9 +1244,24 @@ function deleteSelected() {
 function onField(field, value) {
   const loc = locate(ui.selection);
   if (!loc) return;
-  loc.item[field] = field === "maturity" ? clampMaturity(value) : value;
+  const metadataItem = loc.level === "subgroup" ? loc.item : loc.level === "capability" ? loc.group : null;
+  if (metadataItem && ["type", "status2027", "owner"].includes(field)) {
+    metadataItem[field] = value;
+  } else {
+    loc.item[field] = field === "maturity" ? clampMaturity(value) : value;
+  }
   persist();
-  if (field === "name" || field === "owner" || field === "maturity" || field === "color" || field === "category") renderMap();
+  if (["name", "owner", "type", "status2027", "maturity", "color", "category"].includes(field)) {
+    renderMap();
+    if (metadataItem) {
+      const badges = document.querySelectorAll("#panel-body .metadata-badge");
+      if (badges.length === 3) {
+        badges[0].textContent = "Type: " + (metadataItem.type || "Niet bepaald");
+        badges[1].textContent = "Status 2027: " + (metadataItem.status2027 || "Niet bepaald");
+        badges[2].textContent = "Eigenaar: " + (metadataItem.owner || "Nog toe te wijzen");
+      }
+    }
+  }
 }
 
 function exportJson() {
@@ -1184,11 +1285,74 @@ function importJsonFile(file) {
 }
 
 function csvTemplate() {
-  const header = ["Domein", "Level 1", "Beschrijving level 1", "Level 2", "Beschrijving level 2", "Toelichting (incl. afbakening)", "Bronnen", "Level 3", "Beschrijving level 3"];
-  const example = ["Primair", "Klantrelaties", "Bestaande opdrachtgevers houden.", "Accountbeheer", "Contracten en contacten beheren.", "", "", "Accountbeheer", "Vaste opdrachtgevers beheren."];
+  const header = ["Domein", "Level 1", "Beschrijving level 1", "Level 2", "Beschrijving level 2", "Toelichting (incl. afbakening)", "Bronnen", "Type", "Status 2027", "Eigenaar", "Level 3", "Beschrijving level 3"];
+  const example = ["Primair", "Klantrelaties", "Bestaande opdrachtgevers houden.", "Accountbeheer", "Contracten en contacten beheren.", "", "", "Strategisch", "Voorlopig voldoende", "", "Accountbeheer", "Vaste opdrachtgevers beheren."];
   const sep = ";";
   const lines = [header, example].map((row) => row.map(csvCell).join(sep)).join("\n");
   download("capability-model-sjabloon.csv", new Blob(["\uFEFF" + lines + "\n"], { type: "text/csv;charset=utf-8" }));
+}
+function loadHtml2Canvas() {
+  if (window.html2canvas) return Promise.resolve(window.html2canvas);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+    script.onload = () => window.html2canvas ? resolve(window.html2canvas) : reject(new Error("PNG-bibliotheek kon niet worden geladen."));
+    script.onerror = () => reject(new Error("PNG-bibliotheek kon niet worden geladen."));
+    document.head.appendChild(script);
+  });
+}
+async function downloadHeatmap() {
+  try {
+    const html2canvas = await loadHtml2Canvas();
+    const exportRoot = document.querySelector(".main");
+    flash("Heatmap wordt voorbereid...");
+    const canvas = await html2canvas(exportRoot, {
+      backgroundColor: "#f4f7fb",
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      windowWidth: exportRoot.scrollWidth,
+      windowHeight: exportRoot.scrollHeight
+    });
+    const link = document.createElement("a");
+    link.download = "capability-heatmap.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    flash("Heatmap als PNG gedownload.");
+  } catch (err) {
+    flash(err.message || "Heatmap kon niet worden geëxporteerd.");
+  }
+}
+function exportUpdatedCsv() {
+  const header = ["Domein", "Level 1", "Beschrijving level 1", "Level 2", "Beschrijving level 2", "Toelichting (incl. afbakening)", "Bronnen", "Type", "Status 2027", "Eigenaar", "Level 3", "Beschrijving level 3"];
+  const rows = [header];
+  model.domains.forEach((domain) => {
+    domain.groups.forEach((level1) => {
+      (level1.groups || []).forEach((level2) => {
+        const level3Items = level2.capabilities || [];
+        if (!level3Items.length) {
+          rows.push([
+            level1.category || "", level1.name || "", level1.description || "",
+            level2.name || "", level2.description || "", level2.notes || "", level2.sources || "",
+            level2.type || "", level2.status2027 || "", level2.owner || "", "", ""
+          ]);
+          return;
+        }
+        level3Items.forEach((level3) => {
+          rows.push([
+            level1.category || "", level1.name || "", level1.description || "",
+            level2.name || "", level2.description || "", level2.notes || "", level2.sources || "",
+            level2.type || "", level2.status2027 || "", level2.owner || "",
+            level3.name || "", level3.description || ""
+          ]);
+        });
+      });
+    });
+  });
+  const sep = ";";
+  const lines = rows.map((row) => row.map(csvCell).join(sep)).join("\n");
+  download("bijgewerkte-capability-model.csv", new Blob(["\uFEFF" + lines + "\n"], { type: "text/csv;charset=utf-8" }));
+  flash("Bijgewerkte CSV gedownload.");
 }
 function csvCell(value) {
   const text = String(value ?? "");
@@ -1303,6 +1467,9 @@ function treeFromExcel(mode) {
   let currentLevel2Description = "";
   let currentLevel2Notes = "";
   let currentLevel2Sources = "";
+  let currentLevel2Type = "";
+  let currentLevel2Status = "";
+  let currentLevel2Owner = "";
   let created = 0;
   let updated = 0;
   let skipped = 0;
@@ -1317,6 +1484,9 @@ function treeFromExcel(mode) {
     const level2Description = cellOf(row, map, "l2desc");
     const level2Notes = cellOf(row, map, "notes");
     const level2Sources = cellOf(row, map, "sources");
+    const level2Type = cellOf(row, map, "l2type");
+    const level2Status = cellOf(row, map, "l2status");
+    const level2Owner = cellOf(row, map, "l2owner");
     if (domainValue) currentDomain = domainValue;
     if (categoryValue) currentCategory = categoryValue;
     if (domainDescription) currentDomainDescription = domainDescription;
@@ -1328,11 +1498,17 @@ function treeFromExcel(mode) {
         currentLevel2Description = "";
         currentLevel2Notes = "";
         currentLevel2Sources = "";
+        currentLevel2Type = "";
+        currentLevel2Status = "";
+        currentLevel2Owner = "";
       }
     }
     if (level2Description) currentLevel2Description = level2Description;
     if (level2Notes) currentLevel2Notes = level2Notes;
     if (level2Sources) currentLevel2Sources = level2Sources;
+    if (level2Type) currentLevel2Type = level2Type;
+    if (level2Status) currentLevel2Status = level2Status;
+    if (level2Owner) currentLevel2Owner = level2Owner;
     if (!l3) { skipped++; return; }
     const domainName = currentDomain || "Capabilities";
     let domain = domains.find((d) => normKey(d.name) === normKey(domainName));
@@ -1365,6 +1541,9 @@ function treeFromExcel(mode) {
       if (currentLevel2Description) parent.description = currentLevel2Description;
       if (currentLevel2Notes) parent.notes = currentLevel2Notes;
       if (currentLevel2Sources) parent.sources = currentLevel2Sources;
+      if (currentLevel2Type) parent.type = currentLevel2Type;
+      if (currentLevel2Status) parent.status2027 = currentLevel2Status;
+      if (currentLevel2Owner) parent.owner = currentLevel2Owner;
       if (l2owner) parent.owner = l2owner;
     }
     let cap = parent.capabilities.find((c) => normKey(c.name) === normKey(l3));
@@ -1608,6 +1787,16 @@ document.body.addEventListener("click", (event) => {
     if (confirm("Alle lokale wijzigingen vervangen door de voorbeelddata van SV Hillegom?")) applyModel(createSample(), "Voorbeelddata hersteld.");
   } else if (action === "pick-excel") document.getElementById("excel-file").click();
   else if (action === "template") csvTemplate();
+  else if (action === "export-csv") exportUpdatedCsv();
+  else if (action === "heatmap-focus") {
+    ui.heatmapFocus = target.dataset.category;
+    updateLevel2Legend();
+    renderMap();
+  } else if (action === "heatmap-reset") {
+    ui.heatmapFocus = null;
+    updateLevel2Legend();
+    renderMap();
+  } else if (action === "download-heatmap") downloadHeatmap();
   else if (action === "apply-excel") {
     try { applyExcel(); } catch (err) { flash(err.message); }
   } else if (action === "github-load") loadFromGithub(false);
@@ -1633,6 +1822,63 @@ document.body.addEventListener("input", (event) => {
   if (event.target.dataset.map != null || event.target.name === "excel-mode") {
     if (excel.rows.length) updateExcelPreview();
   }
+});
+document.body.addEventListener("change", (event) => {
+  const field = event.target.dataset.field;
+  if (field === "type" || field === "status2027" || field === "owner") {
+    onField(field, event.target.value);
+  }
+});
+
+function level2HeatCategory(l2) {
+  const type = normHeader(l2.type);
+  const status = normHeader(l2.status2027);
+  if (ui.level2ColorMode === "focus2027") {
+    if (status.includes("aandachtspunt") && status.includes("2027")) return "attention";
+    if (status === "voorlopig voldoende") return "sufficient";
+    return "unknown";
+  }
+  if (ui.level2ColorMode === "strategic") {
+    if (type === "strategisch" && status.includes("aandachtspunt") && status.includes("2027")) return "strategic-attention";
+    if (type === "operationeel" && status.includes("aandachtspunt") && status.includes("2027")) return "operational-attention";
+    if (status === "voorlopig voldoende") return "on-track";
+    return "unknown";
+  }
+  if (ui.level2ColorMode === "owner") return String(l2.owner || "").trim() ? "assigned" : "unassigned";
+  return "domain";
+}
+function allLevel2Groups() {
+  const level2s = [];
+  model.domains.forEach((domain) => {
+    domain.groups.forEach((level1) => {
+      level2s.push(...(level1.groups || []));
+    });
+  });
+  return level2s;
+}
+function updateLevel2Legend() {
+  const legend = document.getElementById("level2-color-legend");
+  if (!legend) return;
+  if (ui.level2ColorMode === "domain") { legend.innerHTML = ""; return; }
+  const level2s = allLevel2Groups();
+  const defs = {
+    focus2027: [["attention", "#f2a58f", "Aandachtspunt 2027"], ["sufficient", "#b8d3bd", "Voorlopig voldoende"], ["unknown", "#d8dee7", "Niet bepaald"]],
+    strategic: [["strategic-attention", "#ef7d64", "Strategisch aandachtspunt"], ["operational-attention", "#f2c46d", "Operationeel aandachtspunt"], ["on-track", "#b8d3bd", "Op orde"], ["unknown", "#d8dee7", "Niet bepaald"]],
+    owner: [["unassigned", "#fff0f0", "Nog toe te wijzen"], ["assigned", "#edf4fb", "Eigenaar ingevuld"]]
+  };
+  const items = (defs[ui.level2ColorMode] || []).map(([category, color, label]) => {
+    const count = level2s.filter((l2) => level2HeatCategory(l2) === category).length;
+    const active = ui.heatmapFocus === category ? " is-active" : "";
+    return `<button class="legend-item${active}" type="button" data-action="heatmap-focus" data-category="${category}"><span class="legend-swatch" style="background:${color}"></span>${esc(label)} (${count})</button>`;
+  }).join("");
+  legend.innerHTML = items + `<button class="legend-reset" type="button" data-action="heatmap-reset">Alles tonen</button>`;
+}
+
+document.getElementById("level2-color-mode").addEventListener("change", (event) => {
+  ui.level2ColorMode = event.target.value;
+  ui.heatmapFocus = null;
+  updateLevel2Legend();
+  renderMap();
 });
 
 document.getElementById("search").addEventListener("input", (event) => {
