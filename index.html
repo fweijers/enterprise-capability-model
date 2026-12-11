@@ -419,8 +419,7 @@ const MAP_FIELDS = [
   ["l3", "Level 3", ["level 3", "level3", "l3", "capability", "capaciteit", "vaardigheid", "naam"]],
   ["owner", "Eigenaar", ["eigenaar", "owner"]],
   ["maturity", "Volwassenheid", ["volwassenheid", "volwassenheidsscore", "maturity", "score", "niveau"]],
-  ["notes", "Toelichting", ["toelichting", "notities", "notes", "opmerking"]],
-  ["boundary", "Afbakening", ["afbakening", "scope", "boundary"]],
+  ["notes", "Toelichting (incl. afbakening)", ["toelichting incl afbakening", "toelichting", "notities", "notes", "opmerking"]],
   ["sources", "Bronnen", ["bronnen", "source", "sources"]]
 ];
 const LAYER_ORDER = ["Besturend", "Primair", "Ondersteunend"];
@@ -940,8 +939,7 @@ function renderPanel() {
   fields.push(`<label class="field"><span>Naam</span><input data-field="name" value="${esc(item.name)}" ${ui.editing ? "" : "readonly"} /></label>`);
   fields.push(`<label class="field"><span>Beschrijving</span><textarea data-field="description" ${ui.editing ? "" : "readonly"}>${esc(item.description || "")}</textarea></label>`);
   if (loc.level === "subgroup") {
-    fields.push(`<label class="field"><span>Toelichting</span><textarea data-field="notes" ${ui.editing ? "" : "readonly"}>${esc(item.notes || "")}</textarea></label>`);
-    fields.push(`<label class="field"><span>Afbakening</span><textarea data-field="boundary" ${ui.editing ? "" : "readonly"}>${esc(item.boundary || "")}</textarea></label>`);
+    fields.push(`<label class="field"><span>Toelichting (incl. afbakening)</span><textarea data-field="notes" ${ui.editing ? "" : "readonly"}>${esc(item.notes || "")}</textarea></label>`);
     fields.push(`<label class="field"><span>Bronnen</span><textarea data-field="sources" ${ui.editing ? "" : "readonly"}>${esc(item.sources || "")}</textarea></label>`);
   }
   fields.push(`<div class="panel-actions edit-only">
@@ -1117,8 +1115,8 @@ function importJsonFile(file) {
 }
 
 function csvTemplate() {
-  const header = ["Organisatiedomein", "Domein", "Level 1", "Beschrijving level 1", "Level 2", "Beschrijving level 2", "Toelichting", "Afbakening", "Bronnen", "", "Level 3", "Beschrijving level 3"];
-  const example = ["Markt & klant", "Primair", "Klantrelaties", "Bestaande opdrachtgevers houden.", "Accountbeheer", "Contracten en contacten beheren.", "", "", "", "", "Accountbeheer", "Vaste opdrachtgevers beheren."];
+  const header = ["Domein", "Level 1", "Beschrijving level 1", "Level 2", "Beschrijving level 2", "Toelichting (incl. afbakening)", "Bronnen", "Level 3", "Beschrijving level 3"];
+  const example = ["Primair", "Klantrelaties", "Bestaande opdrachtgevers houden.", "Accountbeheer", "Contracten en contacten beheren.", "", "", "Accountbeheer", "Vaste opdrachtgevers beheren."];
   const sep = ";";
   const lines = [header, example].map((row) => row.map(csvCell).join(sep)).join("\n");
   download("capability-model-sjabloon.csv", new Blob(["\uFEFF" + lines + "\n"], { type: "text/csv;charset=utf-8" }));
@@ -1235,7 +1233,6 @@ function treeFromExcel(mode) {
   let currentLevel2 = "";
   let currentLevel2Description = "";
   let currentLevel2Notes = "";
-  let currentLevel2Boundary = "";
   let currentLevel2Sources = "";
   let created = 0;
   let updated = 0;
@@ -1250,7 +1247,6 @@ function treeFromExcel(mode) {
     const level1Description = cellOf(row, map, "l1desc");
     const level2Description = cellOf(row, map, "l2desc");
     const level2Notes = cellOf(row, map, "notes");
-    const level2Boundary = cellOf(row, map, "boundary");
     const level2Sources = cellOf(row, map, "sources");
     if (domainValue) currentDomain = domainValue;
     if (categoryValue) currentCategory = categoryValue;
@@ -1262,13 +1258,11 @@ function treeFromExcel(mode) {
         currentLevel2 = l2;
         currentLevel2Description = "";
         currentLevel2Notes = "";
-        currentLevel2Boundary = "";
         currentLevel2Sources = "";
       }
     }
     if (level2Description) currentLevel2Description = level2Description;
     if (level2Notes) currentLevel2Notes = level2Notes;
-    if (level2Boundary) currentLevel2Boundary = level2Boundary;
     if (level2Sources) currentLevel2Sources = level2Sources;
     if (!l3) { skipped++; return; }
     const domainName = currentDomain || "Capabilities";
@@ -1301,7 +1295,6 @@ function treeFromExcel(mode) {
       }
       if (currentLevel2Description) parent.description = currentLevel2Description;
       if (currentLevel2Notes) parent.notes = currentLevel2Notes;
-      if (currentLevel2Boundary) parent.boundary = currentLevel2Boundary;
       if (currentLevel2Sources) parent.sources = currentLevel2Sources;
       if (l2owner) parent.owner = l2owner;
     }
@@ -1314,9 +1307,6 @@ function treeFromExcel(mode) {
     } else updated++;
     const desc = cellOf(row, map, "l3desc");
     const owner = cellOf(row, map, "owner");
-    const notes = cellOf(row, map, "notes");
-    const boundary = cellOf(row, map, "boundary");
-    const sources = cellOf(row, map, "sources");
     const maturity = cellOf(row, map, "maturity");
     if (desc) cap.description = desc;
     if (owner) cap.owner = owner;
