@@ -252,6 +252,7 @@
     border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: white; width: 100%;
   }
   .field textarea { min-height: 120px; resize: vertical; }
+  .description-view { min-height: 120px; border: 1px solid transparent; border-radius: 10px; background: #f1f5f9; padding: 10px 12px; white-space: pre-wrap; }
   body:not(.is-editing) .field input,
   body:not(.is-editing) .field textarea { border-color: transparent; background: #f1f5f9; }
   .seg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
@@ -961,6 +962,16 @@ function fillIdentity() {
   document.getElementById("intro").value = model.meta.description;
   document.title = model.meta.organization + " · " + model.meta.name;
 }
+function formatDescriptionHtml(description) {
+  const text = String(description || "");
+  const colonIndex = text.indexOf(":");
+  if (colonIndex >= 0 && colonIndex < 150) {
+    const firstPart = text.slice(0, colonIndex + 1);
+    const rest = text.slice(colonIndex + 1).trimStart();
+    return `<strong>${esc(firstPart)}</strong>${rest ? " " + esc(rest) : ""}`;
+  }
+  return esc(text);
+}
 function renderPanel() {
   const loc = locate(ui.selection);
   const panel = document.getElementById("panel");
@@ -976,7 +987,11 @@ function renderPanel() {
   document.getElementById("panel-crumb").textContent = crumb.join("  /  ");
   const fields = [];
   fields.push(`<label class="field"><span>Naam</span><input data-field="name" value="${esc(item.name)}" ${ui.editing ? "" : "readonly"} /></label>`);
-  fields.push(`<label class="field"><span>Beschrijving</span><textarea data-field="description" ${ui.editing ? "" : "readonly"}>${esc(item.description || "")}</textarea></label>`);
+  if (ui.editing) {
+    fields.push(`<label class="field"><span>Beschrijving</span><textarea data-field="description">${esc(item.description || "")}</textarea></label>`);
+  } else {
+    fields.push(`<div class="field"><span>Beschrijving</span><div class="description-view">${formatDescriptionHtml(item.description)}</div></div>`);
+  }
   if (loc.level === "subgroup") {
     fields.push(`<label class="field"><span>Toelichting (incl. afbakening)</span><textarea data-field="notes" ${ui.editing ? "" : "readonly"}>${esc(item.notes || "")}</textarea></label>`);
     fields.push(`<label class="field"><span>Bronnen</span><textarea data-field="sources" ${ui.editing ? "" : "readonly"}>${esc(item.sources || "")}</textarea></label>`);
